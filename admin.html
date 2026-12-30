@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="clean-light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Panel Administrativo — VP Te Premia</title>
+  <link rel="icon" href="assets/images/vp-favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Orbitron:wght@600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/themes.css?v=20261229-vp35">
+  <link rel="stylesheet" href="assets/css/base.css?v=20261229-vp35">
+  <link rel="stylesheet" href="assets/css/admin.css?v=20261229-vp35">
+</head>
+<body class="admin-body">
+  <!-- Acceso restringido con autenticación -->
+  <div class="login-screen" id="loginScreen" style="display:none;">
+    <div class="login-card">
+      <div class="login-sec-badge">🔒 ACCESO PROTEGIDO · PANEL ADMINISTRATIVO</div>
+      <div class="brand-link" data-brand-slot>
+        <img src="assets/images/vp-logo-clean.png" alt="VP Te Premia" class="brand-logo-img">
+      </div>
+      <h1>Iniciar Sesión</h1>
+      <p style="color:var(--text-muted);font-size:0.88rem;margin:0 0 18px;">
+        Autenticación requerida para gestionar marca blanca, transferencias, boletos y urna digital.
+      </p>
+      <form id="loginForm" class="form-grid" autocomplete="off">
+        <div class="field">
+          <label for="loginUser">Usuario</label>
+          <input class="input-control" id="loginUser" placeholder="Ingresa tu usuario" autocomplete="username" autocapitalize="none" required>
+        </div>
+        <div class="field">
+          <label for="loginPass">Contraseña</label>
+          <div class="login-pass-wrap">
+            <input class="input-control" id="loginPass" type="password" placeholder="••••••••" autocomplete="current-password" required>
+            <button type="button" class="login-pass-toggle" id="toggleLoginPass" aria-label="Mostrar u ocultar contraseña" title="Mostrar contraseña">👁</button>
+          </div>
+        </div>
+        <div id="loginError" class="login-error-box" style="display:none;" role="alert"></div>
+        <button class="btn btn-primary btn-block" id="loginSubmitBtn" type="submit">Entrar al Panel</button>
+      </form>
+      <div class="login-sec-footer">
+        <span>🛡️ Protección anti-fuerza bruta y registro de auditoría activos</span>
+        <a href="index.html">← Volver a la tienda pública</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel Principal -->
+  <div class="admin-shell" id="adminShell" style="display:none;">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <aside class="admin-sidebar" id="adminSidebar">
+      <a href="index.html" class="brand-link" data-brand-slot>
+        <img src="assets/images/vp-logo-clean.png" alt="VP Te Premia" class="brand-logo-img">
+      </a>
+
+      <div class="nav-group-label">Día a Día</div>
+      <button class="nav-item active" data-tab="home" type="button">
+        <span class="nav-item-left">
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+          <span>Inicio</span>
+        </span>
+      </button>
+      <button class="nav-item" data-tab="orders" type="button">
+        <span class="nav-item-left">
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          <span>Pedidos y Pagos</span>
+        </span>
+        <span class="nav-badge" id="pendingBadge" style="display:none;">0</span>
+      </button>
+      <button class="nav-item" data-tab="cash" type="button">
+        <span class="nav-item-left">
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>
+          <span>Caja Efectivo</span>
+        </span>
+        <span class="nav-badge cash-badge" id="cashNavBadge" style="display:none;">0</span>
+      </button>
+      <button class="nav-item" data-tab="raffles" type="button">
+        <span class="nav-item-left">
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>
+          <span>Mis Rifas</span>
+        </span>
+      </button>
+      <button class="nav-item" data-tab="urn" type="button">
+        <span class="nav-item-left">
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 3"/></svg>
+          <span>Sorteo y Tómbola</span>
+        </span>
+      </button>
+
+      <div class="nav-group-label">Administración</div>
+      <button class="nav-item" data-tab="banks" type="button">
+        <span class="nav-item-left">
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg>
+          <span>Cuentas Bancarias</span>
+        </span>
+      </button>
+      <button class="nav-item" data-tab="analytics" type="button">
+        <span class="nav-item-left">
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>Reportes</span>
+        </span>
+      </button>
+      <button class="nav-item" data-tab="growth" type="button">
+        <span class="nav-item-left">
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span>Promotores y Premios</span>
+        </span>
+      </button>
+      <button class="nav-item" data-tab="winners" type="button">
+        <span class="nav-item-left">
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55-.47.98-.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+          <span>Ganadores</span>
+        </span>
+      </button>
+      <button class="nav-item" data-tab="settings" type="button">
+        <span class="nav-item-left">
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          <span>Configuración</span>
+        </span>
+      </button>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-footer-row">
+          <a href="urna.html" class="btn btn-primary btn-sm">🎰 Urna</a>
+          <a href="index.html" class="btn btn-secondary btn-sm">🌐 Tienda</a>
+        </div>
+        <button id="btnLogout" class="btn btn-ghost btn-sm btn-block" type="button">Cerrar Sesión</button>
+      </div>
+    </aside>
+
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+          <button class="mobile-menu-btn" id="openSidebarBtn" type="button" aria-label="Menú">☰</button>
+          <div class="topbar-heading">
+            <strong id="topbarTitle">Inicio</strong>
+            <span class="topbar-sub" id="topbarSub">Resumen del día y accesos rápidos</span>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <span id="modePill" class="mode-pill topbar-desktop-only"></span>
+          <button type="button" class="btn btn-primary btn-sm" id="topbarCashSaleBtn">💵 Cobrar</button>
+          <button type="button" class="btn btn-secondary btn-sm topbar-desktop-only" id="topbarNewRaffleBtn">+ Nueva Rifa</button>
+          <a href="index.html" class="btn btn-ghost btn-sm topbar-desktop-only">Ver Tienda</a>
+        </div>
+      </header>
+
+      <main class="admin-content">
+        <!-- AVISO COMPACTO PERSISTENTE: BOLETOS SIN IMPRIMIR EN POS 80MM -->
+        <div class="unprinted-alert-banner compact" id="unprintedBanner" style="display:none;" role="alert">
+          <div class="unprinted-alert-left">
+            <div class="unprinted-alert-icon" aria-hidden="true">🖨️</div>
+            <div>
+              <strong id="unprintedBannerTitle">Tienes tickets sin imprimir en POS 80mm</strong>
+              <div id="unprintedBannerSub">Imprímelos 1 por 1 para la tómbola física.</div>
+            </div>
+          </div>
+          <div class="unprinted-alert-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="btnBannerPrintNow">🖨️ Imprimir</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnBannerViewUnprinted">Ver lista</button>
+          </div>
+        </div>
+
+        <!-- TAB 0: INICIO RÁPIDO (VISTA LIMPIA Y CÓMODA DE 1 VISTAZO) -->
+        <section class="tab-panel active" id="tab-home">
+          <!-- Acciones rápidas de 1 toque -->
+          <div class="quick-actions-grid">
+            <button type="button" class="qa-card qa-primary" id="qaCashSale">
+              <span class="qa-ico">💵</span>
+              <span class="qa-body">
+                <strong>Cobrar en Efectivo</strong>
+                <small>Venta en local + Recibo POS 80mm</small>
+              </span>
+            </button>
+            <button type="button" class="qa-card" id="qaPendingOrders">
+              <span class="qa-ico qa-ico-amber">💳</span>
+              <span class="qa-body">
+                <strong>Revisar Pagos</strong>
+                <small id="qaPendingSub">Ver transferencias pendientes</small>
+              </span>
+              <span class="qa-pill amber" id="qaPendingPill" style="display:none;">0</span>
+            </button>
+            <button type="button" class="qa-card" id="qaPrintPos">
+              <span class="qa-ico qa-ico-blue">🖨️</span>
+              <span class="qa-body">
+                <strong>Imprimir POS 80mm</strong>
+                <small id="qaPrintSub">Boletos 1×1 para tómbola</small>
+              </span>
+              <span class="qa-pill amber" id="qaPrintPill" style="display:none;">0</span>
+            </button>
+            <button type="button" class="qa-card" id="qaNewRaffle">
+              <span class="qa-ico qa-ico-emerald">➕</span>
+              <span class="qa-body">
+                <strong>Nueva Rifa</strong>
+                <small>Crear premio en 3 pasos</small>
+              </span>
+            </button>
+          </div>
+
+          <!-- KPIs principales (solo en Inicio para no saturar las otras pestañas) -->
+          <section class="kpi-grid">
+            <div class="kpi-card" data-jump-tab="orders">
+              <div class="kpi-top">
+                <div class="kpi-label">Pendientes por aprobar</div>
+                <div class="kpi-icon amber">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </div>
+              </div>
+              <div class="kpi-value" id="kpiPending">0</div>
+            </div>
+            <div class="kpi-card" data-jump-tab="cash" title="Ver contabilidad de Caja Efectivo vs Transferencias">
+              <div class="kpi-top">
+                <div class="kpi-label">Total recaudado</div>
+                <div class="kpi-icon emerald">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                </div>
+              </div>
+              <div class="kpi-value" id="kpiRevenue">RD$0</div>
+              <div class="kpi-sub-split" id="kpiRevenueSplit">💵 Efectivo: RD$0 · 🏦 Banco: RD$0</div>
+            </div>
+            <div class="kpi-card" data-jump-tab="analytics" title="Ver analíticas de boletos vendidos">
+              <div class="kpi-top">
+                <div class="kpi-label">Boletos vendidos</div>
+                <div class="kpi-icon">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg>
+                </div>
+              </div>
+              <div class="kpi-value" id="kpiTickets">0</div>
+              <div class="kpi-sub-split" id="kpiUnprintedSplit" style="display:none;color:#b45309;">🖨️ 0 sin imprimir</div>
+            </div>
+            <div class="kpi-card" data-jump-tab="raffles">
+              <div class="kpi-top">
+                <div class="kpi-label">Rifas activas</div>
+                <div class="kpi-icon cyan">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                </div>
+              </div>
+              <div class="kpi-value" id="kpiRaffles">0</div>
+            </div>
+          </section>
+
+          <!-- Bloques principales del día: Rifa Activa + Pendientes -->
+          <div class="home-two-col">
+            <div class="panel home-panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Rifa Activa Principal</h2>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm" data-jump-tab="raffles">Ver todas →</button>
+              </div>
+              <div id="homeActiveRaffle"></div>
+            </div>
+
+            <div class="panel home-panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Por Aprobar Ahora</h2>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm" data-jump-tab="orders">Ver todos →</button>
+              </div>
+              <div id="homePendingList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 1: TRANSFERENCIAS Y PEDIDOS -->
+        <section class="tab-panel" id="tab-orders">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Pedidos y Transferencias</h2>
+                <p style="margin:3px 0 0;color:var(--text-muted);font-size:0.84rem;">Toca cualquier pedido para ver comprobante, aprobar, rechazar o imprimir en POS 80mm.</p>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm topbar-desktop-only" id="ordersCashSaleBtn">💵 Venta en Efectivo</button>
+            </div>
+            <div class="orders-toolbar">
+              <div class="filter-row filter-row-scroll" id="orderStatusFilters">
+                <button class="filter-btn active" data-ostatus="pending" type="button">Pendientes</button>
+                <button class="filter-btn" data-ostatus="approved" type="button">Aprobados</button>
+                <button class="filter-btn unprinted-filter-btn" data-ostatus="unprinted" type="button" id="filterBtnUnprinted">🖨️ Sin imprimir</button>
+                <button class="filter-btn" data-ostatus="cash" type="button" id="filterBtnCash">💵 Efectivo</button>
+                <button class="filter-btn" data-ostatus="rejected" type="button">Rechazados</button>
+                <button class="filter-btn dup-filter-btn" data-ostatus="duplicates" type="button" id="filterBtnDuplicates">⚠️ Duplicados</button>
+                <button class="filter-btn" data-ostatus="all" type="button">Todos</button>
+              </div>
+              <div class="search-input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input class="input-control" type="search" id="orderSearchInput" placeholder="Buscar por nombre, WhatsApp o código...">
+              </div>
+            </div>
+            <div class="orders-list" id="ordersList"></div>
+          </div>
+        </section>
+
+        <!-- TAB 1B: CAJA DE EFECTIVO Y VENTAS PRESENCIALES -->
+        <section class="tab-panel" id="tab-cash">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>💵 Caja de Efectivo · Ventas Presenciales en Local</h2>
+                <p style="margin:3px 0 0;color:var(--text-muted);font-size:0.84rem;">Vende boletos en efectivo directo desde el local, calcula devuelta al instante, imprime 1 por 1 en POS 80mm y lleva el cuadre diario de caja.</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" id="btnNewCashSale">+ Nueva Venta en Efectivo</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btnExportCashCsv">Exportar Cierre Caja CSV</button>
+              </div>
+            </div>
+
+            <div class="cash-kpi-grid">
+              <div class="cash-kpi-card highlight">
+                <small>Efectivo Cobrado Hoy</small>
+                <strong id="cashKpiToday">RD$0</strong>
+                <span id="cashKpiTodaySub">0 ventas hoy</span>
+              </div>
+              <div class="cash-kpi-card">
+                <small>Total Efectivo Acumulado</small>
+                <strong id="cashKpiTotal" style="color:var(--primary);">RD$0</strong>
+                <span id="cashKpiTotalSub">0 ventas · 0 boletos</span>
+              </div>
+              <div class="cash-kpi-card">
+                <small>Transferencias Bancarias</small>
+                <strong id="cashKpiTransfer">RD$0</strong>
+                <span>Pagos por transferencia bancaria</span>
+              </div>
+              <div class="cash-kpi-card">
+                <small>Total General (Caja + Banco)</small>
+                <strong id="cashKpiCombined">RD$0</strong>
+                <span>Recaudación aprobada total</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Cuadre Diario de Efectivo (Por Fecha)</h2>
+                <p style="margin:3px 0 0;color:var(--text-muted);font-size:0.82rem;">Resumen exacto del dinero físico recibido en caja cada día para cerrar turno sin errores.</p>
+              </div>
+            </div>
+            <div class="audit-table-wrap">
+              <table class="audit-table">
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Ventas Presenciales</th>
+                    <th>Boletos Emitidos</th>
+                    <th>Total Efectivo en Caja</th>
+                  </tr>
+                </thead>
+                <tbody id="cashDailyBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Historial de Ventas en Efectivo</h2>
+                <p style="margin:3px 0 0;color:var(--text-muted);font-size:0.82rem;">Toca cualquier venta para ver detalles o imprimir sus tickets en la impresora POS 80mm.</p>
+              </div>
+            </div>
+            <div class="orders-toolbar">
+              <select class="input-control" id="cashRaffleFilter" style="max-width:280px;min-height:40px;"></select>
+              <div class="search-input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input class="input-control" type="search" id="cashSearchInput" placeholder="Buscar cliente, WhatsApp, código o boleto...">
+              </div>
+            </div>
+            <div class="orders-list" id="cashOrdersList"></div>
+          </div>
+        </section>
+
+        <!-- TAB 2: PANEL DE CONTROL (MARCA BLANCA, ESTILOS, TIENDA Y SEGURIDAD) -->
+        <section class="tab-panel" id="tab-settings">
+          <div class="panel" style="padding:14px 18px;">
+            <div class="filter-row filter-row-scroll" id="settingsSubTabs">
+              <button class="filter-btn active" data-subtab="branding" type="button">Marca Blanca y Estilos</button>
+              <button class="filter-btn" data-subtab="store" type="button">Tienda y Mensajes</button>
+              <button class="filter-btn" data-subtab="security" type="button">Seguridad y Sistema</button>
+              <button class="filter-btn" data-subtab="all" type="button">Ver Todo</button>
+            </div>
+          </div>
+
+          <div data-settings-pane="branding">
+            <form id="brandingForm">
+              <div class="panel">
+                <div class="panel-head">
+                  <div>
+                    <h2>Estudio de Estilos Visuales</h2>
+                    <p style="margin:4px 0 0;color:var(--text-muted);font-size:0.88rem;">Cambia completamente la personalidad visual para cada cliente que adquiera el sistema.</p>
+                  </div>
+                  <button type="submit" class="btn btn-primary btn-sm">Guardar Marca y Estilo</button>
+                </div>
+
+                <input type="hidden" name="theme_style" id="inputThemeStyle" value="luxury-dark">
+                <div class="theme-cards-grid" id="themeCardsGrid"></div>
+
+                <div class="switch-row">
+                  <div>
+                    <strong>Activar línea de colores personalizada</strong>
+                    <div style="font-size:0.82rem;color:var(--text-muted);">Sobrescribe los colores del estilo elegido con la paleta corporativa exacta de tu cliente.</div>
+                  </div>
+                  <input type="checkbox" id="toggleCustomColors">
+                  <input type="hidden" name="use_custom_colors" id="inputUseCustomColors" value="0">
+                </div>
+
+                <div id="customColorsWrap" style="display:none;margin-bottom:12px;">
+                  <div class="color-pickers-grid">
+                    <label class="color-field"><input type="color" name="color_primary" id="cpPrimary"><div><div style="font-weight:700;font-size:0.84rem;">Color Primario</div><div style="font-size:0.74rem;color:var(--text-muted);">Botones y énfasis</div></div></label>
+                    <label class="color-field"><input type="color" name="color_secondary" id="cpSecondary"><div><div style="font-weight:700;font-size:0.84rem;">Color Secundario</div><div style="font-size:0.74rem;color:var(--text-muted);">Barras y soporte</div></div></label>
+                    <label class="color-field"><input type="color" name="color_accent" id="cpAccent"><div><div style="font-weight:700;font-size:0.84rem;">Color Acento</div><div style="font-size:0.74rem;color:var(--text-muted);">Estados y ofertas</div></div></label>
+                    <label class="color-field"><input type="color" name="color_bg" id="cpBg"><div><div style="font-weight:700;font-size:0.84rem;">Fondo General</div><div style="font-size:0.74rem;color:var(--text-muted);">Canvas principal</div></div></label>
+                    <label class="color-field"><input type="color" name="color_surface" id="cpSurface"><div><div style="font-weight:700;font-size:0.84rem;">Tarjetas / Superficie</div><div style="font-size:0.74rem;color:var(--text-muted);">Contenedores</div></div></label>
+                    <label class="color-field"><input type="color" name="color_text" id="cpText"><div><div style="font-weight:700;font-size:0.84rem;">Texto Principal</div><div style="font-size:0.74rem;color:var(--text-muted);">Tipografía base</div></div></label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-head">
+                  <h2>Identidad y Logotipo</h2>
+                </div>
+
+                <div class="form-grid two">
+                  <div class="field">
+                    <label>Logo para fondos claros (PNG/WebP)</label>
+                    <div class="logo-upload-box">
+                      <img id="prevLogoLight" class="logo-preview-thumb" style="display:none;" alt="Logo claro">
+                      <div style="flex:1;">
+                        <input type="file" name="logo_file" id="fileLogoLight" accept="image/*" style="width:100%;font-size:0.82rem;">
+                        <button type="button" id="btnClearLogoLight" style="margin-top:6px;background:none;border:0;color:var(--danger);font-size:0.76rem;cursor:pointer;padding:0;">Quitar logo</button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label>Logo para fondos oscuros (PNG/WebP)</label>
+                    <div class="logo-upload-box">
+                      <img id="prevLogoDark" class="logo-preview-thumb" style="display:none;" alt="Logo oscuro">
+                      <div style="flex:1;">
+                        <input type="file" name="logo_dark_file" id="fileLogoDark" accept="image/*" style="width:100%;font-size:0.82rem;">
+                        <button type="button" id="btnClearLogoDark" style="margin-top:6px;background:none;border:0;color:var(--danger);font-size:0.76rem;cursor:pointer;padding:0;">Quitar logo</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-grid two">
+                  <div class="field"><label>Nombre comercial</label><input class="input-control" name="brand_name" id="setBrandName"></div>
+                  <div class="field"><label>Símbolo de moneda</label><input class="input-control" name="currency_symbol" id="setCurrency" placeholder="RD$"></div>
+                  <div class="field"><label>WhatsApp de soporte (con código país)</label><input class="input-control" name="whatsapp_number" id="setWa" placeholder="18095550199"></div>
+                  <div class="field"><label>Instagram</label><input class="input-control" name="instagram_handle" id="setIg" placeholder="@marca"></div>
+                  <div class="field"><label>País / Etiqueta Hero</label><input class="input-control" name="country_label" id="setCountry"></div>
+                  <div class="field"><label>Ubicación (Pie de página)</label><input class="input-control" name="location_text" id="setLocation"></div>
+                </div>
+
+                <div class="form-grid">
+                  <div class="field"><label>Titular principal (Hero)</label><input class="input-control" name="brand_tagline" id="setTagline"></div>
+                  <div class="field"><label>Subtítulo descriptivo</label><textarea class="input-control" name="brand_subtitle" id="setSubtitle" rows="2"></textarea></div>
+                  <div class="field"><label>Correo de contacto</label><input class="input-control" name="contact_email" id="setEmail"></div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Guardar Toda la Configuración</button>
+              </div>
+            </form>
+          </div>
+
+          <div data-settings-pane="store" style="display:none;">
+            <form id="systemConfigForm">
+              <div class="panel">
+                <div class="panel-head">
+                  <div>
+                    <h2>Operación y Visibilidad de la Tienda</h2>
+                    <p style="margin:4px 0 0;color:var(--text-muted);font-size:0.86rem;">Controla reglas de pedidos, modo mantenimiento y qué módulos se muestran en la web pública.</p>
+                  </div>
+                  <button type="submit" class="btn btn-primary btn-sm">Guardar Configuraciones</button>
+                </div>
+
+              <div class="switch-row">
+                <div>
+                  <strong>🛡️ Bloquear automáticamente comprobantes repetidos al subir</strong>
+                  <div style="font-size:0.8rem;color:var(--text-muted);">Detecta archivos idénticos (SHA-256) y capturas re-enviadas o recortadas (huella visual). Si se desactiva, el pedido entra marcado con alerta roja para revisión lado a lado.</div>
+                </div>
+                <input type="checkbox" id="cfgBlockDupReceipts">
+              </div>
+
+              <div class="switch-row">
+                <div>
+                  <strong>Modo Mantenimiento (Pausar ventas públicas)</strong>
+                  <div style="font-size:0.8rem;color:var(--text-muted);">Oculta el catálogo y muestra un aviso mientras preparas el siguiente sorteo.</div>
+                </div>
+                <input type="checkbox" id="cfgMaintenance">
+              </div>
+
+              <div class="form-grid">
+                <div class="field">
+                  <label for="cfgMaintMsg">Mensaje en Modo Mantenimiento</label>
+                  <input class="input-control" id="cfgMaintMsg" name="maintenance_message" placeholder="Estamos preparando nuestro próximo gran sorteo...">
+                </div>
+              </div>
+
+              <div class="form-grid two">
+                <div class="field">
+                  <label for="cfgOrderPrefix">Prefijo de códigos de pedido</label>
+                  <input class="input-control" id="cfgOrderPrefix" name="order_prefix" placeholder="ORD-">
+                </div>
+                <div class="field">
+                  <label for="cfgValidationHours">Tiempo de validación mostrado</label>
+                  <input class="input-control" id="cfgValidationHours" name="validation_hours" placeholder="24h">
+                </div>
+              </div>
+
+              <div class="section-divider-label">Módulos visibles en la portada pública</div>
+              <div class="form-grid two" style="margin-bottom:0;">
+                <label class="switch-row" style="margin:0;"><span>Barra superior de cuenta regresiva</span><input type="checkbox" id="cfgShowTopCd"></label>
+                <label class="switch-row" style="margin:0;"><span>Boletos de la suerte en el Hero</span><input type="checkbox" id="cfgShowStubs"></label>
+                <label class="switch-row" style="margin:0;"><span>Cinta animada de ganadores (Ticker)</span><input type="checkbox" id="cfgShowTicker"></label>
+                <label class="switch-row" style="margin:0;"><span>Sección "Cómo Funciona"</span><input type="checkbox" id="cfgShowHow"></label>
+                <label class="switch-row" style="margin:0;"><span>Galería "Nuestros Ganadores"</span><input type="checkbox" id="cfgShowWinners"></label>
+                <label class="switch-row" style="margin:0;"><span>Ranking "Top Compradores"</span><input type="checkbox" id="cfgShowTopBuyers"></label>
+                <label class="switch-row" style="margin:0;"><span>Botón flotante de WhatsApp</span><input type="checkbox" id="cfgShowWaFab"></label>
+              </div>
+              <div class="form-grid" style="margin-top:12px;margin-bottom:0;">
+                <div class="field">
+                  <label for="cfgTopBuyersNote">Premio / subtítulo de Top Compradores</label>
+                  <input class="input-control" id="cfgTopBuyersNote" name="top_buyers_prize_note" placeholder="El mayor comprador acumulado recibe un premio especial sorpresa.">
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <h2>Plantillas de Mensajes de WhatsApp</h2>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="cfgWaOrder">Mensaje que envía el cliente al subir comprobante</label>
+                  <textarea class="input-control" id="cfgWaOrder" name="wa_template_order" rows="3"></textarea>
+                  <div class="code-var-pills">
+                    <span class="code-var-pill">{marca}</span>
+                    <span class="code-var-pill">{rifa}</span>
+                    <span class="code-var-pill">{codigo}</span>
+                    <span class="code-var-pill">{nombre}</span>
+                    <span class="code-var-pill">{cantidad}</span>
+                    <span class="code-var-pill">{total}</span>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="cfgWaApproved">Mensaje del administrador al enviar boletos aprobados</label>
+                  <textarea class="input-control" id="cfgWaApproved" name="wa_template_approved" rows="3"></textarea>
+                  <div class="code-var-pills">
+                    <span class="code-var-pill">{nombre}</span>
+                    <span class="code-var-pill">{codigo}</span>
+                    <span class="code-var-pill">{rifa}</span>
+                    <span class="code-var-pill">{boletos}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <h2>SEO, Redes Sociales y Favicon</h2>
+              </div>
+              <div class="form-grid two">
+                <div class="field"><label for="cfgSeoTitle">Título SEO (pestaña y WhatsApp/redes)</label><input class="input-control" id="cfgSeoTitle" name="seo_title"></div>
+                <div class="field"><label for="cfgTiktok">TikTok</label><input class="input-control" id="cfgTiktok" name="tiktok_handle" placeholder="@marca"></div>
+              </div>
+              <div class="form-grid">
+                <div class="field"><label for="cfgSeoDesc">Descripción SEO</label><textarea class="input-control" id="cfgSeoDesc" name="seo_description" rows="2"></textarea></div>
+              </div>
+              <div class="form-grid two">
+                <div class="field"><label for="cfgFacebook">URL de Facebook (opcional)</label><input class="input-control" id="cfgFacebook" name="facebook_url" placeholder="https://facebook.com/marca"></div>
+                <div class="field">
+                  <label>Favicon del sitio (PNG / ICO / SVG)</label>
+                  <div class="logo-upload-box">
+                    <img id="prevFavicon" class="logo-preview-thumb" style="display:none;width:40px;height:40px;" alt="Favicon">
+                    <div style="flex:1;">
+                      <input type="file" name="favicon_file" id="fileFavicon" accept="image/*" style="width:100%;font-size:0.82rem;">
+                      <button type="button" id="btnClearFavicon" style="margin-top:6px;background:none;border:0;color:var(--danger);font-size:0.76rem;cursor:pointer;padding:0;">Quitar favicon</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <h2>Textos Legales (Términos y Privacidad)</h2>
+              </div>
+              <div class="form-grid">
+                <div class="field"><label for="cfgTerms">Términos y Condiciones</label><textarea class="input-control" id="cfgTerms" name="terms_text" rows="5"></textarea></div>
+                <div class="field"><label for="cfgPrivacy">Política de Privacidad</label><textarea class="input-control" id="cfgPrivacy" name="privacy_text" rows="4"></textarea></div>
+              </div>
+              <button type="submit" class="btn btn-primary">Guardar Todas las Configuraciones</button>
+            </div>
+            </form>
+          </div>
+
+          <div data-settings-pane="security" style="display:none;">
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Estado y Diagnóstico del Servidor</h2>
+                  <p style="margin:4px 0 0;color:var(--text-muted);font-size:0.86rem;">Verifica en tiempo real que la instalación del cliente en cPanel esté saludable y segura.</p>
+                </div>
+              </div>
+              <div class="security-alert-box" id="installSecurityAlert" style="display:none;">
+                <strong>Aviso de seguridad:</strong> El archivo <code>install.php</code> todavía existe en el servidor. Al terminar la instalación en el hosting del cliente, elimínalo desde cPanel para mayor protección.
+              </div>
+              <div class="diag-grid" id="diagnosticsGrid"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <h2>Seguridad, Exportación y Respaldo</h2>
+              </div>
+
+              <!-- Respaldo Completo de Base de Datos en 1 Clic -->
+              <div class="backup-hero-box">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px;">
+                  <div>
+                    <h3 style="margin:0;font-family:var(--font-display);font-size:1.02rem;">Respaldo Completo de Base de Datos (1 Clic)</h3>
+                    <p style="font-size:0.82rem;color:var(--text-muted);margin:4px 0 0;">Descarga una copia íntegra y firmada con <strong>SHA-256</strong> de todas tus rifas, boletos, pedidos, bancos, ganadores, promotores y configuración, o restaura un respaldo anterior sin perder tu acceso de administrador.</p>
+                  </div>
+                  <span class="status-tag approved" id="backupStatusPill">✓ SHA-256 Verificado</span>
+                </div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+                  <button type="button" class="btn btn-primary btn-sm" id="btnBackupDb">Descargar Respaldo Completo (.json)</button>
+                  <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+                    Restaurar desde Respaldo
+                    <input type="file" id="restoreDbFile" accept="application/json,.json" style="display:none;">
+                  </label>
+                </div>
+              </div>
+
+              <div class="form-grid two">
+                <form id="changePasswordForm" style="background:var(--surface-subtle);border:1px solid var(--border);border-radius:var(--radius-md);padding:16px;">
+                  <h3 style="margin:0 0 12px;font-family:var(--font-display);font-size:1rem;">Cambiar Contraseña de Admin</h3>
+                  <div class="field" style="margin-bottom:10px;"><label for="pwdCurrent">Contraseña actual</label><input class="input-control" type="password" id="pwdCurrent" required></div>
+                  <div class="field" style="margin-bottom:10px;"><label for="pwdNew">Nueva contraseña (mín. 8 caracteres, letras y números)</label><input class="input-control" type="password" id="pwdNew" minlength="8" required></div>
+                  <div class="field" style="margin-bottom:14px;"><label for="pwdConfirm">Confirmar nueva contraseña</label><input class="input-control" type="password" id="pwdConfirm" minlength="8" required></div>
+                  <button type="submit" class="btn btn-secondary btn-sm btn-block">Actualizar Contraseña</button>
+                </form>
+
+                <div style="display:grid;gap:14px;align-content:start;">
+                  <div style="background:var(--surface-subtle);border:1px solid var(--border);border-radius:var(--radius-md);padding:16px;">
+                    <h3 style="margin:0 0 8px;font-family:var(--font-display);font-size:1rem;">Exportar Boletos Aprobados (CSV / Excel)</h3>
+                    <p style="font-size:0.82rem;color:var(--text-muted);margin:0 0 10px;">Descarga el listado oficial con protección anti-inyección de fórmulas.</p>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                      <select class="input-control" id="exportRaffleSelect" style="flex:1;min-width:160px;min-height:40px;"></select>
+                      <button type="button" class="btn btn-primary btn-sm" id="btnExportCsv">Descargar CSV</button>
+                    </div>
+                  </div>
+
+                  <div style="background:var(--surface-subtle);border:1px solid var(--border);border-radius:var(--radius-md);padding:16px;">
+                    <h3 style="margin:0 0 8px;font-family:var(--font-display);font-size:1rem;">Clonar Perfil Marca Blanca (JSON)</h3>
+                    <p style="font-size:0.82rem;color:var(--text-muted);margin:0 0 10px;">Exporta o importa el estilo, colores y textos para reutilizarlos al instalar a nuevos clientes.</p>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                      <button type="button" class="btn btn-secondary btn-sm" id="btnExportConfigJson">Exportar JSON</button>
+                      <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+                        Importar JSON
+                        <input type="file" id="importConfigJsonFile" accept="application/json,.json" style="display:none;">
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Monitor de Seguridad y Registro de Eventos</h2>
+                  <p style="margin:4px 0 0;color:var(--text-muted);font-size:0.86rem;">Auditoría en tiempo real de accesos, bloqueos por fuerza bruta, aprobaciones y sorteos.</p>
+                </div>
+              </div>
+              <div class="audit-table-wrap">
+                <table class="audit-table">
+                  <thead>
+                    <tr>
+                      <th>Fecha</th>
+                      <th>Evento</th>
+                      <th>IP</th>
+                      <th>Usuario</th>
+                      <th>Detalle</th>
+                    </tr>
+                  </thead>
+                  <tbody id="securityLogsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: RIFAS -->
+        <section class="tab-panel" id="tab-raffles">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Rifas Registradas</h2>
+                <p style="margin:3px 0 0;color:var(--text-muted);font-size:0.84rem;">Filtra por activas o finalizadas y abre el expediente completo de cada rifa.</p>
+              </div>
+              <button class="btn btn-primary btn-sm" type="button" id="btnNewRaffle">+ Nueva Rifa</button>
+            </div>
+            <div class="orders-toolbar">
+              <div class="filter-row" id="raffleStatusFilters">
+                <button class="filter-btn active" data-rstatus="active" type="button">Activas (<span id="rfCntActive">0</span>)</button>
+                <button class="filter-btn" data-rstatus="completed" type="button">Finalizadas (<span id="rfCntCompleted">0</span>)</button>
+                <button class="filter-btn" data-rstatus="paused" type="button">Pausadas (<span id="rfCntPaused">0</span>)</button>
+                <button class="filter-btn" data-rstatus="all" type="button">Todas (<span id="rfCntAll">0</span>)</button>
+              </div>
+            </div>
+            <div class="admin-cards-grid" id="adminRafflesGrid"></div>
+          </div>
+        </section>
+
+        <!-- TAB 3A: ANALÍTICAS DE VENTAS POR DÍA Y HORA -->
+        <section class="tab-panel" id="tab-analytics">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Estadísticas de Ventas por Día y por Hora</h2>
+                <p style="margin:4px 0 0;color:var(--text-muted);font-size:0.85rem;">Descubre qué día y en qué horario compran más tus clientes para optimizar tus anuncios en Instagram y TikTok.</p>
+              </div>
+              <div class="filter-row" id="anMetricToggle">
+                <button class="filter-btn active" data-anmetric="revenue" type="button">Ingresos</button>
+                <button class="filter-btn" data-anmetric="tickets" type="button">Boletos</button>
+              </div>
+            </div>
+
+            <div class="analytics-toolbar">
+              <div class="filter-row" id="anDaysFilters">
+                <button class="filter-btn" data-andays="7" type="button">7 días</button>
+                <button class="filter-btn active" data-andays="14" type="button">14 días</button>
+                <button class="filter-btn" data-andays="30" type="button">30 días</button>
+                <button class="filter-btn" data-andays="0" type="button">Todo</button>
+              </div>
+              <select class="input-control" id="anRaffleSelect" style="max-width:290px;min-height:40px;"></select>
+            </div>
+
+            <div class="analytics-kpi-grid">
+              <div class="an-kpi-card">
+                <small>Ingresos en periodo</small>
+                <strong id="anTotalRevenue" style="color:var(--accent);">RD$0</strong>
+                <div class="an-kpi-sub" id="anTotalTicketsSub">0 boletos · 0 pedidos</div>
+              </div>
+              <div class="an-kpi-card">
+                <small>Ticket promedio</small>
+                <strong id="anAvgOrder">RD$0</strong>
+                <div class="an-kpi-sub" id="anAvgTicketsSub">0 boletos por compra</div>
+              </div>
+              <div class="an-kpi-card">
+                <small>Mejor día de ventas</small>
+                <strong id="anPeakDay" style="color:var(--primary);">—</strong>
+                <div class="an-kpi-sub" id="anPeakDaySub">Sin ventas en rango</div>
+              </div>
+              <div class="an-kpi-card">
+                <small>Hora pico de compras</small>
+                <strong id="anPeakHour" style="color:var(--primary);">—</strong>
+                <div class="an-kpi-sub" id="anApprovalRateSub">Tasa aprobación: 100%</div>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <div class="chart-head">
+                <h3 id="dailyChartTitle">Ingresos por Día</h3>
+                <span class="chart-legend" id="dailyChartLegend">Barra verde = mejor día</span>
+              </div>
+              <div class="bar-chart-scroll" id="dailySalesChart"></div>
+            </div>
+
+            <div class="chart-card">
+              <div class="chart-head">
+                <h3 id="hourlyChartTitle">Actividad de Compras por Hora (00h – 23h)</h3>
+                <span class="chart-legend" id="hourlyChartLegend">Barra verde = hora pico para publicar</span>
+              </div>
+              <div class="bar-chart-scroll" id="hourlySalesChart"></div>
+            </div>
+
+            <div class="form-grid two" style="margin-bottom:0;">
+              <div class="chart-card" style="margin-bottom:0;">
+                <div class="chart-head"><h3>Rendimiento por Rifa</h3></div>
+                <div class="hbar-list" id="anRaffleBreakdown"></div>
+              </div>
+              <div class="chart-card" style="margin-bottom:0;">
+                <div class="chart-head"><h3>Bancos Más Usados</h3></div>
+                <div class="hbar-list" id="anBankBreakdown"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3B: PROMOTORES / INFLUENCERS Y BOLETOS PREMIADOS OCULTOS -->
+        <section class="tab-panel" id="tab-growth">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Promotores, Vendedores e Influencers</h2>
+                <p style="margin:4px 0 0;color:var(--text-muted);font-size:0.86rem;">Crea enlaces únicos (<code>?ref=codigo</code>) con seguimiento automático de ventas y cálculo de comisiones.</p>
+              </div>
+              <button class="btn btn-primary btn-sm" type="button" id="btnNewPromoter">+ Nuevo Promotor</button>
+            </div>
+            <div class="admin-cards-grid" id="adminPromotersGrid"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Boletos Premiados Ocultos (Golden Tickets)</h2>
+                <p style="margin:4px 0 0;color:var(--text-muted);font-size:0.86rem;">Esconde números ganadores instantáneos en cualquier rifa. En la tienda solo se muestra cuántos siguen ocultos.</p>
+              </div>
+              <button class="btn btn-primary btn-sm" type="button" id="btnNewGolden">+ Ocultar Boleto Premiado</button>
+            </div>
+            <div class="audit-table-wrap">
+              <table class="audit-table">
+                <thead>
+                  <tr>
+                    <th>Rifa</th>
+                    <th>Boleto Oculto</th>
+                    <th>Premio Instantáneo</th>
+                    <th>Estado</th>
+                    <th>Ganador</th>
+                    <th>Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="goldenTicketsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: CONFIGURACIÓN DE URNA DIGITAL -->
+        <section class="tab-panel" id="tab-urn">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Sistema de Urna / Rifado Digital</h2>
+                <p style="margin:4px 0 0;color:var(--text-muted);font-size:0.88rem;">Elige el modo de animación predeterminado y lanza sorteos en vivo en pantalla completa (vertical móvil u horizontal).</p>
+              </div>
+            </div>
+
+            <div class="urn-modes-grid" id="urnModesGrid">
+              <button type="button" class="urn-mode-card" data-urn-mode="tombola">
+                <div style="font-size:1.5rem;margin-bottom:6px;">🎱</div>
+                <strong>Tómbola / Esfera con Bolos</strong>
+                <p style="font-size:0.82rem;color:var(--text-muted);margin:6px 0 0;">Bolos numerados girando con física dentro de una urna transparente y extracción dramática del ganador.</p>
+              </button>
+              <button type="button" class="urn-mode-card" data-urn-mode="roulette">
+                <div style="font-size:1.5rem;margin-bottom:6px;">🎡</div>
+                <strong>Ruleta Giratoria Pro</strong>
+                <p style="font-size:0.82rem;color:var(--text-muted);margin:6px 0 0;">Rueda multicolor de precisión con desaceleración realista, sonido de clic por segmento y confeti.</p>
+              </button>
+              <button type="button" class="urn-mode-card" data-urn-mode="digits">
+                <div style="font-size:1.5rem;margin-bottom:6px;">🎰</div>
+                <strong>Marcador de Dígitos en Vivo</strong>
+                <p style="font-size:0.82rem;color:var(--text-muted);margin:6px 0 0;">Tablero de rodillos que detiene cada dígito uno por uno para máximo suspenso en Instagram/TikTok Live.</p>
+              </button>
+              <button type="button" class="urn-mode-card" data-urn-mode="physical_tombola">
+                <div style="font-size:1.5rem;margin-bottom:6px;">🖨️</div>
+                <strong>Tómbola Física (POS 80mm)</strong>
+                <p style="font-size:0.82rem;color:var(--text-muted);margin:6px 0 0;">Imprime los tickets vendidos 1 por 1 en impresora térmica POS 80mm con número y datos del cliente para echarlos en tómbola física.</p>
+              </button>
+            </div>
+
+            <div style="margin-top:18px;">
+              <div class="switch-row">
+                <div><strong>Efectos de sonido integrados</strong><div style="font-size:0.8rem;color:var(--text-muted);">Suspenso, clics y fanfarria al anunciar ganador.</div></div>
+                <input type="checkbox" id="urnSoundToggle" checked>
+              </div>
+              <div class="switch-row">
+                <div><strong>Evitar ganadores repetidos en una misma rifa</strong><div style="font-size:0.8rem;color:var(--text-muted);">Al sacar 2do o 3er premio, excluye automáticamente a quien ya ganó.</div></div>
+                <input type="checkbox" id="urnNoRepeatToggle" checked>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;">
+              <button type="button" class="btn btn-primary" id="btnSaveUrnPrefs">Guardar Preferencias de Urna</button>
+              <a href="urna.html" class="btn btn-secondary">Abrir Estudio de Urna en Vivo</a>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><h2>Lanzar Sorteo Directo por Rifa</h2></div>
+            <div class="admin-cards-grid" id="urnRaffleLauncher"></div>
+          </div>
+        </section>
+
+        <!-- TAB 5: CUENTAS BANCARIAS -->
+        <section class="tab-panel" id="tab-banks">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Cuentas para Transferencia Bancaria</h2>
+              <button class="btn btn-primary btn-sm" type="button" id="btnNewBank">+ Agregar Banco</button>
+            </div>
+            <div class="admin-cards-grid" id="adminBanksGrid"></div>
+          </div>
+        </section>
+
+        <!-- TAB 6: GANADORES Y AUDITORÍA -->
+        <section class="tab-panel" id="tab-winners">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Historial Auditable de Sorteos en Urna</h2>
+            </div>
+            <div class="audit-table-wrap">
+              <table class="audit-table">
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Rifa / Premio</th>
+                    <th>Boleto</th>
+                    <th>Ganador</th>
+                    <th>Urna</th>
+                    <th>Pool</th>
+                    <th>Código Auditoría</th>
+                  </tr>
+                </thead>
+                <tbody id="drawsAuditBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Galería Pública de Ganadores</h2>
+              <button class="btn btn-primary btn-sm" type="button" id="btnNewWinner">+ Publicar Ganador</button>
+            </div>
+            <div class="admin-cards-grid" id="adminWinnersGrid"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Barra rápida inferior para móvil y tablet -->
+    <nav class="mobile-bottom-nav" aria-label="Navegación rápida">
+      <button class="mobile-dock-btn active" data-tab="home" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+        <span>Inicio</span>
+      </button>
+      <button class="mobile-dock-btn" data-tab="orders" type="button">
+        <span class="dock-ico-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          <span class="dock-badge" id="mobilePendingBadge" style="display:none;">0</span>
+        </span>
+        <span>Pagos</span>
+      </button>
+      <button class="mobile-dock-btn mobile-dock-cta" id="mobileDockCashBtn" type="button">
+        <span class="dock-cta-circle">💵</span>
+        <span>Cobrar</span>
+      </button>
+      <button class="mobile-dock-btn" data-tab="raffles" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg>
+        <span>Rifas</span>
+      </button>
+      <button class="mobile-dock-btn" id="mobileDockMenuBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        <span>Menú</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Modal Crear/Editar Rifa (Moderno en 3 pasos) -->
+  <div class="modal-backdrop" id="raffleModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet raffle-editor-sheet">
+      <div class="modal-head">
+        <div>
+          <h3 id="raffleModalTitle" style="margin:0;">Nueva Rifa</h3>
+          <div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;">Configura el premio, los boletos y los combos en 3 pestañas rápidas.</div>
+        </div>
+        <button class="icon-close" type="button" data-close="raffleModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="rf-steps-bar" id="rfStepsBar">
+          <button type="button" class="rf-step-btn active" data-rfstep="prize">
+            <span class="rf-step-num">1</span>
+            <span>Premio y Foto</span>
+          </button>
+          <button type="button" class="rf-step-btn" data-rfstep="tickets">
+            <span class="rf-step-num">2</span>
+            <span>Boletos y Sorteo</span>
+          </button>
+          <button type="button" class="rf-step-btn" data-rfstep="combos">
+            <span class="rf-step-num">3</span>
+            <span>Combos</span>
+          </button>
+        </div>
+
+        <form id="raffleForm" class="form-grid" style="margin-bottom:0;">
+          <input type="hidden" name="id" id="rfId" value="0">
+          <input type="hidden" name="image_url" id="rfImageUrl" value="assets/images/prize-pickup.jpg">
+          <input type="hidden" name="combos_json" id="rfCombosJson" value="[]">
+          <input type="hidden" name="draw_date" id="rfDate" value="">
+          <input type="hidden" name="urn_mode" id="rfUrn" value="inherit">
+
+          <!-- PASO 1: PREMIO Y FOTO -->
+          <div class="rf-step-pane active" data-rfpane="prize">
+            <div class="rf-photo-dropzone">
+              <div class="rf-photo-preview-wrap">
+                <img id="rfImgPreview" src="assets/images/prize-pickup.jpg" alt="Vista previa del premio">
+              </div>
+              <div>
+                <div style="font-weight:700;font-size:0.9rem;margin-bottom:4px;">Foto Principal del Premio</div>
+                <div style="font-size:0.76rem;color:var(--text-muted);margin-bottom:10px;">Sube una foto desde tu galería/cámara o elige una imagen de demostración.</div>
+                <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+                  Subir Foto del Premio
+                  <input type="file" name="image_file" id="rfImageFile" accept="image/*" style="display:none;">
+                </label>
+                <div class="rf-photo-presets" id="rfPhotoPresets">
+                  <button type="button" class="rf-preset-chip" data-preset-img="assets/images/prize-pickup.jpg">Pickup 4x4</button>
+                  <button type="button" class="rf-preset-chip" data-preset-img="assets/images/prize-cash.jpg">Efectivo</button>
+                  <button type="button" class="rf-preset-chip" data-preset-img="assets/images/prize-tech.jpg">Tecnología</button>
+                  <button type="button" class="rf-preset-chip" data-preset-img="assets/images/prize-moto.jpg">Moto</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-grid" style="margin-bottom:12px;">
+              <div class="field">
+                <label for="rfTitle">Título del premio *</label>
+                <input class="input-control" name="title" id="rfTitle" placeholder="Ej. Honda Accord 2027 0 KM" required>
+              </div>
+            </div>
+
+            <div class="form-grid two" style="margin-bottom:12px;">
+              <div class="field">
+                <label for="rfCat">Categoría</label>
+                <select class="input-control" name="category" id="rfCat">
+                  <option value="autos">Autos y Camionetas</option>
+                  <option value="motos">Motocicletas</option>
+                  <option value="efectivo">Efectivo</option>
+                  <option value="tech">Tecnología</option>
+                  <option value="otros">Especial / Otros</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="rfStatus">Estado de la rifa</label>
+                <select class="input-control" name="status" id="rfStatus">
+                  <option value="active">Activa (en venta)</option>
+                  <option value="paused">Pausada</option>
+                  <option value="completed">Finalizada</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-grid" style="margin-bottom:12px;">
+              <div class="field">
+                <label for="rfDesc">Descripción atractiva para los participantes</label>
+                <textarea class="input-control" name="description" id="rfDesc" rows="2" placeholder="Describe detalles del premio, entrega, impuestos incluidos, etc."></textarea>
+              </div>
+            </div>
+
+            <label class="switch-row" style="margin:0;">
+              <div>
+                <strong>Destacar en la portada principal (Hero)</strong>
+                <div style="font-size:0.76rem;color:var(--text-muted);">Aparece como rifa estrella arriba de todo el sitio con cuenta regresiva.</div>
+              </div>
+              <input type="checkbox" name="is_featured" id="rfFeatured" value="1">
+            </label>
+          </div>
+
+          <!-- PASO 2: BOLETOS, PRECIO Y SORTEO -->
+          <div class="rf-step-pane" data-rfpane="tickets">
+            <div class="rf-revenue-banner">
+              <div>
+                <small>Meta de recaudación al 100%</small>
+                <strong id="rfRevenueTarget">RD$100,000</strong>
+              </div>
+              <div style="text-align:right;font-size:0.78rem;color:var(--text-muted);">
+                <div id="rfRangeHint" style="font-family:var(--font-mono);color:var(--text);font-weight:700;">Boletos #0001 al #1000</div>
+                <div>Asignación 100% aleatoria</div>
+              </div>
+            </div>
+
+            <div class="form-grid two" style="margin-bottom:14px;">
+              <div class="field">
+                <label for="rfPrice">Precio por boleto *</label>
+                <input class="input-control" type="number" step="0.01" min="1" name="ticket_price" id="rfPrice" value="100" required>
+                <div class="quick-chips-row">
+                  <button type="button" class="quick-chip" data-set-price="25">25</button>
+                  <button type="button" class="quick-chip" data-set-price="50">50</button>
+                  <button type="button" class="quick-chip" data-set-price="100">100</button>
+                  <button type="button" class="quick-chip" data-set-price="250">250</button>
+                  <button type="button" class="quick-chip" data-set-price="500">500</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="rfTotal">Total de boletos *</label>
+                <input class="input-control" type="number" min="10" name="total_tickets" id="rfTotal" value="1000" required>
+                <div class="quick-chips-row">
+                  <button type="button" class="quick-chip" data-set-total="100">100</button>
+                  <button type="button" class="quick-chip" data-set-total="500">500</button>
+                  <button type="button" class="quick-chip" data-set-total="1000">1,000</button>
+                  <button type="button" class="quick-chip" data-set-total="5000">5,000</button>
+                  <button type="button" class="quick-chip" data-set-total="10000">10,000</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-grid two" style="margin-bottom:14px;">
+              <div class="field">
+                <label for="rfMinTickets">Compra mínima de boletos *</label>
+                <input class="input-control" type="number" min="1" name="min_tickets" id="rfMinTickets" value="1" required>
+                <div class="quick-chips-row">
+                  <button type="button" class="quick-chip" data-set-min="1">1</button>
+                  <button type="button" class="quick-chip" data-set-min="2">2</button>
+                  <button type="button" class="quick-chip" data-set-min="3">3</button>
+                  <button type="button" class="quick-chip" data-set-min="5">5</button>
+                  <button type="button" class="quick-chip" data-set-min="10">10</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="rfDigits">Dígitos de boletos</label>
+                <input class="input-control" type="number" name="ticket_digits" id="rfDigits" value="4" min="2" max="6">
+              </div>
+            </div>
+
+            <div class="field" style="margin-bottom:14px;">
+              <label for="rfDatePicker">Fecha y hora del sorteo <span style="font-weight:500;color:var(--text-muted);">(opcional — déjalo vacío si sortea al 100%)</span></label>
+              <input class="input-control" type="datetime-local" id="rfDatePicker">
+            </div>
+
+            <input type="hidden" name="prizes_count" id="rfPrizes" value="1">
+            <input type="hidden" name="prizes_json" id="rfPrizesJson" value="">
+            <div class="prize-places-box" style="margin-bottom:14px;">
+              <div class="prize-places-head">
+                <div>
+                  <strong style="font-size:0.88rem;display:block;">🏆 Lugares y Premios de esta Rifa (<span id="rfPrizesCountLabel">1</span>)</strong>
+                  <span style="font-size:0.75rem;color:var(--text-muted);">Define cada lugar (1er, 2do, 3er...). La urna solo permitirá sortear exactamente estos lugares.</span>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" id="btnAddPrizePlace">+ Agregar lugar</button>
+              </div>
+              <div class="prize-places-list" id="prizesEditorList"></div>
+            </div>
+
+            <div class="field" style="margin-bottom:0;">
+              <label>Modalidad de Sorteo para esta rifa</label>
+              <div class="rf-urn-mini-grid" id="rfUrnPicker">
+                <button type="button" class="rf-urn-option selected" data-pick-urn="inherit"><span>⚙️</span>Heredado</button>
+                <button type="button" class="rf-urn-option" data-pick-urn="tombola"><span>🎱</span>Tómbola</button>
+                <button type="button" class="rf-urn-option" data-pick-urn="roulette"><span>🎡</span>Ruleta</button>
+                <button type="button" class="rf-urn-option" data-pick-urn="digits"><span>🎰</span>Dígitos</button>
+                <button type="button" class="rf-urn-option" data-pick-urn="physical_tombola"><span>🖨️</span>Tómbola Física</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- PASO 3: COMBOS Y PAQUETES -->
+          <div class="rf-step-pane" data-rfpane="combos">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+              <div>
+                <strong style="font-size:0.92rem;display:block;">Paquetes rápidos de compra</strong>
+                <span style="font-size:0.78rem;color:var(--text-muted);">Ofrece descuentos por volumen para aumentar el ticket promedio.</span>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnResetCombos">Restaurar sugeridos</button>
+            </div>
+
+            <div class="combo-editor-head">
+              <span>Boletos</span>
+              <span>Etiqueta</span>
+              <span>Insignia</span>
+              <span>% Desc.</span>
+              <span style="text-align:right;">Total</span>
+              <span></span>
+            </div>
+            <div class="combo-editor-list" id="comboEditorList"></div>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnAddComboRow">+ Agregar otro combo</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-foot">
+        <div class="rf-modal-foot" style="width:100%;">
+          <div class="rf-modal-foot-nav">
+            <button class="btn btn-secondary btn-sm" type="button" id="rfPrevStepBtn" style="display:none;">← Anterior</button>
+            <button class="btn btn-secondary btn-sm" type="button" id="rfNextStepBtn">Siguiente →</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="btnDeleteRaffleInModal" style="display:none;color:var(--danger);">Eliminar Rifa</button>
+          </div>
+          <button class="btn btn-primary" type="button" id="saveRaffleBtn" style="min-width:170px;">Guardar Rifa</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Activar Sorteo Anticipado y Cuenta Regresiva -->
+  <div class="modal-backdrop" id="earlyDrawModal" role="dialog" aria-modal="true" style="z-index:165;">
+    <div class="modal-sheet" style="max-width:520px;">
+      <div class="modal-head">
+        <div>
+          <h3 style="margin:0;">Activar Sorteo Anticipado</h3>
+          <div id="edRaffleSub" style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;"></div>
+        </div>
+        <button class="icon-close" type="button" data-close="earlyDrawModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="edRaffleId" value="0">
+        <div id="edProgressInfo" style="padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--border);font-size:0.84rem;color:var(--text-muted);margin-bottom:16px;"></div>
+
+        <div class="field" style="margin-bottom:14px;">
+          <label>Elegir cuenta regresiva rápida</label>
+          <div class="quick-chips-row" id="edQuickChips">
+            <button type="button" class="quick-chip" data-ed-mins="0">⚡ Ahora mismo</button>
+            <button type="button" class="quick-chip" data-ed-mins="1">1 min</button>
+            <button type="button" class="quick-chip" data-ed-mins="5">5 min</button>
+            <button type="button" class="quick-chip" data-ed-mins="15">15 min</button>
+            <button type="button" class="quick-chip" data-ed-mins="30">30 min</button>
+            <button type="button" class="quick-chip" data-ed-mins="60">1 hora</button>
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:14px;">
+          <label for="edDatePicker">O programar fecha y hora exacta de la cuenta regresiva</label>
+          <input class="input-control" type="datetime-local" id="edDatePicker">
+          <div style="font-size:0.75rem;color:var(--text-muted);margin-top:5px;">Al llegar a 00:00:00, el botón de girar la urna se desbloqueará automáticamente. Déjalo vacío para habilitarlo de inmediato.</div>
+        </div>
+
+        <label class="switch-row" style="margin:0;">
+          <div>
+            <strong>Mostrar esta cuenta regresiva en la tienda pública</strong>
+            <div style="font-size:0.75rem;color:var(--text-muted);">Actualiza el reloj público para que los clientes vean cuándo inicia el sorteo en vivo.</div>
+          </div>
+          <input type="checkbox" id="edSyncPublic" checked>
+        </label>
+      </div>
+      <div class="modal-foot">
+        <div class="rf-modal-foot" style="width:100%;">
+          <button class="btn btn-ghost btn-sm" type="button" id="btnDisableEarlyDraw" style="display:none;color:var(--danger);">Bloquear de nuevo</button>
+          <div style="display:flex;gap:8px;margin-left:auto;">
+            <a class="btn btn-secondary btn-sm" id="btnEdGoUrn" href="urna.html" style="display:none;">Abrir Urna</a>
+            <button class="btn btn-primary btn-sm" type="button" id="btnSaveEarlyDraw">Activar Sorteo</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Banco -->
+  <div class="modal-backdrop" id="bankModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>Cuenta Bancaria</h3>
+        <button class="icon-close" type="button" data-close="bankModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="bankForm" class="form-grid">
+          <input type="hidden" name="id" id="bkId" value="0">
+          <input type="hidden" name="logo_url" id="bkLogoUrl" value="">
+          <div class="field"><label>Banco *</label><input class="input-control" name="bank_name" id="bkName" required placeholder="Ej. Banreservas"></div>
+          <div class="form-grid two">
+            <div class="field"><label>Tipo de cuenta</label><input class="input-control" name="account_type" id="bkType" value="Cuenta de Ahorros"></div>
+            <div class="field"><label>Número de cuenta *</label><input class="input-control" name="account_number" id="bkNumber" required></div>
+          </div>
+          <div class="form-grid two">
+            <div class="field"><label>Titular *</label><input class="input-control" name="holder_name" id="bkHolder" required></div>
+            <div class="field"><label>Cédula / RNC</label><input class="input-control" name="holder_id" id="bkDoc"></div>
+          </div>
+          <div class="field"><label>Instrucciones para el cliente</label><input class="input-control" name="instructions" id="bkInstr" placeholder="Ej. Coloca tu nombre en el concepto"></div>
+          <div class="field" style="margin-bottom:0;">
+            <label>Logo del banco (opcional — si no subes, usa insignia automática)</label>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <img id="bkLogoPreview" alt="Logo banco" style="display:none;width:44px;height:44px;object-fit:contain;border-radius:10px;background:#fff;padding:4px;border:1px solid var(--border);">
+              <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+                Subir Logo
+                <input type="file" name="logo_file" id="bkLogoFile" accept="image/*" style="display:none;">
+              </label>
+              <button type="button" class="btn btn-ghost btn-sm" id="bkClearLogo" style="display:none;color:var(--danger);">Quitar</button>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-primary btn-block" type="button" id="saveBankBtn">Guardar Cuenta</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Ganador Manual -->
+  <div class="modal-backdrop" id="winnerModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>Publicar Ganador</h3>
+        <button class="icon-close" type="button" data-close="winnerModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="winnerForm" class="form-grid">
+          <div class="field"><label>Nombre del ganador *</label><input class="input-control" name="winner_name" required></div>
+          <div class="field"><label>Premio ganado *</label><input class="input-control" name="prize_title" required></div>
+          <div class="form-grid two">
+            <div class="field"><label>Número de boleto</label><input class="input-control" name="ticket_number" placeholder="0418"></div>
+            <div class="field"><label>Ciudad</label><input class="input-control" name="city" placeholder="Santo Domingo"></div>
+          </div>
+          <div class="field"><label>Historia de entrega</label><textarea class="input-control" name="story" rows="2"></textarea></div>
+          <div class="field"><label>Foto de entrega</label><input class="input-control" type="file" name="photo_file" accept="image/*"></div>
+        </form>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-primary btn-block" type="button" id="saveWinnerBtn">Publicar en Galería</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Expediente Completo de Rifa -->
+  <div class="modal-backdrop" id="raffleDossierModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet dossier-sheet">
+      <div class="modal-head">
+        <div>
+          <h3 id="rdModalTitle" style="margin:0;">Expediente de Rifa</h3>
+          <div id="rdModalSub" style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;"></div>
+        </div>
+        <button class="icon-close" type="button" data-close="raffleDossierModal">✕</button>
+      </div>
+      <div class="modal-body" id="rdBody"></div>
+    </div>
+  </div>
+
+  <!-- Modal Detalle Completo de Transferencia -->
+  <div class="modal-backdrop" id="orderDetailModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet" style="max-width:640px;">
+      <div class="modal-head">
+        <div>
+          <h3 id="odTitle" style="margin:0;">Detalle de Transferencia</h3>
+          <div id="odSub" style="font-size:0.78rem;color:var(--text-muted);font-family:var(--font-mono);margin-top:2px;"></div>
+        </div>
+        <button class="icon-close" type="button" data-close="orderDetailModal">✕</button>
+      </div>
+      <div class="modal-body" id="odBody"></div>
+      <div class="modal-foot" id="odFoot"></div>
+    </div>
+  </div>
+
+  <!-- Lightbox Comprobante -->
+  <div class="modal-backdrop" id="receiptModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>Comprobante de Transferencia</h3>
+        <button class="icon-close" type="button" data-close="receiptModal">✕</button>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <img id="lightboxImg" style="max-height:70vh;margin:0 auto;border-radius:10px;" alt="Comprobante">
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Confirmación de Aprobación / Rechazo (Antierrores) -->
+  <div class="modal-backdrop" id="confirmActionModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet" style="max-width:460px;">
+      <div class="modal-head">
+        <h3 id="cfTitle">Confirmar Acción</h3>
+        <button class="icon-close" type="button" data-close="confirmActionModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="confirm-icon approve" id="cfIcon">✓</div>
+        <p id="cfMessage" style="text-align:center;font-size:0.92rem;line-height:1.5;margin:0 0 14px;"></p>
+        <div id="cfExtraWarn" style="display:none;margin-bottom:14px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,77,109,0.55);background:rgba(255,77,109,0.12);color:#ff8fa3;font-size:0.8rem;font-weight:700;"></div>
+        <div class="field" id="cfReasonWrap" style="display:none;margin-bottom:0;">
+          <label for="cfReasonInput">Motivo del rechazo (opcional)</label>
+          <input class="input-control" id="cfReasonInput" placeholder="Ej. Comprobante ilegible, monto incompleto o no verificado">
+        </div>
+      </div>
+      <div class="modal-foot">
+        <div class="detail-footer-actions">
+          <button class="btn btn-secondary btn-block" type="button" data-close="confirmActionModal">Cancelar</button>
+          <button class="btn btn-primary btn-block" type="button" id="cfConfirmBtn">Sí, Continuar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Promotor / Influencer -->
+  <div class="modal-backdrop" id="promoterModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>Promotor / Influencer</h3>
+        <button class="icon-close" type="button" data-close="promoterModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="promoterForm" class="form-grid">
+          <input type="hidden" id="prId" value="0">
+          <div class="field"><label>Nombre del vendedor / influencer *</label><input class="input-control" id="prName" required placeholder="Ej. Carlos Influencer"></div>
+          <div class="form-grid two">
+            <div class="field"><label>Código de referido (?ref=...) *</label><input class="input-control" id="prCode" required placeholder="Ej. carlos"></div>
+            <div class="field"><label>WhatsApp</label><input class="input-control" id="prPhone" placeholder="8095550000"></div>
+          </div>
+          <div class="form-grid two">
+            <div class="field">
+              <label>Tipo de comisión</label>
+              <select class="input-control" id="prType">
+                <option value="pct">Porcentaje sobre ventas (%)</option>
+                <option value="fixed">Monto fijo por boleto</option>
+              </select>
+            </div>
+            <div class="field"><label>Valor comisión *</label><input class="input-control" type="number" step="0.01" id="prVal" value="10" required></div>
+          </div>
+          <div class="field">
+            <label>PIN de acceso al Portal de Promotor (4-8 dígitos)</label>
+            <input class="input-control" id="prPin" maxlength="12" inputmode="numeric" placeholder="Ej. 1234 (se genera automático si lo dejas vacío)">
+          </div>
+        </form>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-primary btn-block" type="button" id="savePromoterBtn">Guardar Promotor</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Boleto Premiado Oculto -->
+  <div class="modal-backdrop" id="goldenModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>Ocultar Boleto Premiado</h3>
+        <button class="icon-close" type="button" data-close="goldenModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="goldenForm" class="form-grid">
+          <div class="field"><label>Rifa *</label><select class="input-control" id="gdRaffle"></select></div>
+          <div class="form-grid two">
+            <div class="field"><label>Número de boleto *</label><input class="input-control" id="gdNumber" required placeholder="Ej. 0777"></div>
+            <div class="field"><label>Premio instantáneo *</label><input class="input-control" id="gdPrize" required placeholder="Ej. Bono RD$5,000"></div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-primary btn-block" type="button" id="saveGoldenBtn">Ocultar Boleto en la Rifa</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Centro de Impresión POS 80mm (Tómbola Física) -->
+  <div class="modal-backdrop" id="posPrintModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet dossier-sheet">
+      <div class="modal-head">
+        <div>
+          <h3 id="posModalTitle" style="margin:0;">🖨️ Impresión POS 80mm · Tómbola Física</h3>
+          <div id="posModalSub" style="font-size:0.8rem;color:var(--text-muted);margin-top:2px;">Imprime cada boleto 1 por 1 con número y datos del cliente para depositarlos en la tómbola física.</div>
+        </div>
+        <button class="icon-close" type="button" data-close="posPrintModal">✕</button>
+      </div>
+      <div class="modal-body" id="posModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Modal Venta Presencial en Efectivo (Caja Local) -->
+  <div class="modal-backdrop" id="cashSaleModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div>
+          <h3 style="margin:0;">💵 Venta Presencial en Efectivo</h3>
+          <div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;">Cobra en caja, emite los boletos al azar al instante e imprímelos 1 por 1 en POS 80mm.</div>
+        </div>
+        <button class="icon-close" type="button" data-close="cashSaleModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="cashSaleForm">
+          <div class="form-grid">
+            <div class="field">
+              <label for="csRaffle">Rifa activa *</label>
+              <select class="input-control" id="csRaffle" required></select>
+            </div>
+          </div>
+
+          <div class="section-divider-label">1. Cantidad de boletos</div>
+          <div class="combos-grid" id="csCombosGrid" style="margin-bottom:10px;"></div>
+          <div class="qty-stepper" style="margin-bottom:14px;">
+            <div>
+              <div style="font-weight:700;font-size:0.88rem;">Cantidad personalizada</div>
+              <div style="font-size:0.75rem;color:var(--text-muted);" id="csAvailHint">Boletos únicos al azar</div>
+            </div>
+            <div class="stepper-controls">
+              <button class="stepper-btn" type="button" id="csQtyMinus">−</button>
+              <input class="stepper-input" type="number" id="csQtyInput" value="5" min="1" max="500">
+              <button class="stepper-btn" type="button" id="csQtyPlus">+</button>
+            </div>
+          </div>
+
+          <div class="section-divider-label">2. Datos del cliente presencial</div>
+          <div class="form-grid two">
+            <div class="field">
+              <label for="csName">Nombre completo *</label>
+              <input class="input-control" id="csName" required placeholder="Ej. Carlos Pérez">
+            </div>
+            <div class="field">
+              <label for="csPhone">WhatsApp / Teléfono *</label>
+              <input class="input-control" id="csPhone" type="tel" inputmode="tel" required placeholder="Ej. 809-555-0000">
+            </div>
+          </div>
+          <div class="form-grid two">
+            <div class="field">
+              <label for="csCity">Ciudad / Sector</label>
+              <input class="input-control" id="csCity" placeholder="Local / Presencial">
+            </div>
+            <div class="field">
+              <label for="csPromoter">Promotor (opcional)</label>
+              <select class="input-control" id="csPromoter"></select>
+            </div>
+          </div>
+
+          <div class="section-divider-label">3. Cobro en efectivo y devuelta</div>
+          <div class="cash-calc-box">
+            <div class="cash-calc-top">
+              <div>
+                <div style="font-size:0.74rem;color:var(--text-muted);text-transform:uppercase;font-weight:700;">Total a Cobrar en Efectivo</div>
+                <div id="csDiscountNote" style="font-size:0.76rem;color:var(--accent);font-weight:700;"></div>
+              </div>
+              <div class="cash-calc-total" id="csTotalDisplay">RD$500</div>
+            </div>
+            <div class="form-grid two" style="margin-top:10px;margin-bottom:8px;">
+              <div class="field" style="margin:0;">
+                <label for="csReceived">Efectivo recibido en caja</label>
+                <input class="input-control" id="csReceived" type="number" step="0.01" min="0" placeholder="Monto exacto">
+              </div>
+              <div class="field" style="margin:0;">
+                <label>Devuelta al cliente</label>
+                <div class="cash-change-display" id="csChangeDisplay">RD$0</div>
+              </div>
+            </div>
+            <div class="cash-quick-bills" id="csQuickBills">
+              <button type="button" class="btn btn-secondary btn-sm" data-cash-bill="exact">Exacto</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-cash-bill="500">500</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-cash-bill="1000">1,000</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-cash-bill="2000">2,000</button>
+            </div>
+          </div>
+
+          <div class="form-grid" style="margin-top:10px;margin-bottom:0;">
+            <div class="field" style="margin:0;">
+              <label for="csNote">Nota interna de caja (opcional)</label>
+              <input class="input-control" id="csNote" placeholder="Ej. Pagado en mostrador principal">
+            </div>
+          </div>
+        </form>
+
+        <!-- Vista de Venta en Efectivo Confirmada -->
+        <div id="cashSaleReceiptView" style="display:none;"></div>
+      </div>
+      <div class="modal-foot" id="cashSaleFoot">
+        <button class="btn btn-primary btn-block" type="button" id="csSubmitBtn">💵 Cobrar y Emitir Boletos</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/js/theme-engine.js?v=20261229-vp35"></script>
+  <script src="assets/js/demo-backend.js?v=20261229-vp35"></script>
+  <script src="assets/js/api.js?v=20261229-vp35"></script>
+  <script src="assets/js/ticket-pass.js?v=20261229-vp35"></script>
+  <script src="assets/js/pos80-printer.js?v=20261229-vp35"></script>
+  <script src="assets/js/admin.js?v=20261229-vp35"></script>
+</body>
+</html>

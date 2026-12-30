@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="clean-light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Urna Digital en Vivo — VP Te Premia</title>
+  <link rel="icon" href="assets/images/vp-favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Orbitron:wght@600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/themes.css?v=20261229-vp29">
+  <link rel="stylesheet" href="assets/css/base.css?v=20261229-vp29">
+  <link rel="stylesheet" href="assets/css/urna.css?v=20261229-vp29">
+</head>
+<body class="urna-body">
+  <canvas id="confettiCanvas" class="confetti-layer"></canvas>
+
+  <!-- Barra superior minimalista tipo estudio de TV / Live -->
+  <header class="urna-topbar">
+    <a href="index.html" class="brand-link" data-brand-slot>
+      <img src="assets/images/vp-logo-clean.png" alt="VP Te Premia" class="brand-logo-img">
+    </a>
+
+    <div class="mode-switch" id="modeSwitch" role="tablist" aria-label="Estilo de urna">
+      <button class="mode-pill active" data-mode="tombola" type="button">Tómbola</button>
+      <button class="mode-pill" data-mode="roulette" type="button">Ruleta</button>
+      <button class="mode-pill" data-mode="digits" type="button">Dígitos</button>
+    </div>
+
+    <div class="urna-controls-strip">
+      <button class="btn btn-secondary btn-sm btn-live-toggle" id="btnToggleLiveBanner" type="button" title="Mostrar aviso 'Sorteando en Vivo' en la página pública">🔴 Anunciar EN VIVO</button>
+      <button class="urna-icon-btn" id="btnSoundToggle" type="button" title="Activar / silenciar sonido" aria-label="Sonido">🔊</button>
+      <button class="urna-icon-btn" id="btnFullscreen" type="button" title="Pantalla completa" aria-label="Pantalla completa">⛶</button>
+      <button class="btn btn-secondary btn-sm" id="btnOpenDirector" type="button">⚙ Controles</button>
+      <a class="btn btn-ghost btn-sm" href="admin.html">Panel</a>
+    </div>
+  </header>
+
+  <!-- Escenario Principal Centrado (Limpio para transmisiones en vivo) -->
+  <main class="urna-stage-shell">
+    <section class="urna-stage-card">
+      <div class="stage-header">
+        <div class="stage-badges-row">
+          <div class="stage-prize-badge" id="stagePrizeBadge">1° Premio · Sorteo Oficial</div>
+          <span class="stage-live-pill" id="stageLivePill" style="display:none;"><span class="live-dot-mini"></span> SORTEANDO EN VIVO</span>
+          <span class="stage-completed-pill" id="stageCompletedPill" style="display:none;">✓ RIFA FINALIZADA</span>
+          <button type="button" class="stage-seal-pill" id="stageSealPill" style="display:none;" title="Ver detalles del sello SHA-256">✓ Lista Sellada SHA-256</button>
+        </div>
+        <h1 class="stage-title" id="stageRaffleTitle">Cargando rifa...</h1>
+        <div class="stage-meta" id="stagePoolMeta">0 boletos aprobados participando en la urna</div>
+        <div class="stage-prizes-ladder" id="stagePrizesLadder" style="display:none;"></div>
+      </div>
+
+      <!-- Visualizaciones intercambiables -->
+      <div class="visual-viewport">
+        <canvas id="urnCanvas" class="urn-canvas" width="760" height="760"></canvas>
+        <div id="digitsMachine" class="digits-machine">
+          <div class="digits-row" id="digitsRow"></div>
+          <div style="font-size:0.86rem;color:var(--text-muted);" id="digitsStatus">Listo para girar los rodillos</div>
+        </div>
+      </div>
+
+      <!-- Resultado del ganador -->
+      <div class="winner-reveal" id="winnerReveal">
+        <div style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.12em;color:var(--accent);font-weight:800;" id="winPrizeLabel">GANADOR OFICIAL</div>
+        <div class="winner-prize-won" id="winPrizeWon">Premio Mayor</div>
+        <div class="winner-big-ticket" id="winTicketNum">#0000</div>
+        <div class="winner-big-name" id="winName">Participante</div>
+        <div style="font-size:0.86rem;color:var(--text-muted);" id="winPhone">WhatsApp: ******0000</div>
+        <div class="winner-audit-line" id="winAudit">Auditoría SHA-256: —</div>
+      </div>
+
+      <!-- Bloqueo al 100% / Cuenta Regresiva de Sorteo Anticipado -->
+      <div class="draw-gate-banner" id="drawGateBanner" style="display:none;">
+        <div class="draw-gate-title" id="drawGateTitle">🔒 Sorteo bloqueado hasta completar el 100%</div>
+        <div class="draw-gate-sub" id="drawGateSub">0% vendido (0 / 1,000 boletos aprobados)</div>
+        <div class="urn-countdown-clock" id="urnCountdownClock" style="display:none;">00h : 00m : 00s</div>
+        <div class="draw-gate-actions">
+          <button class="btn btn-secondary btn-sm" id="btnUrnOpenEarly" type="button">Activar Sorteo Anticipado</button>
+        </div>
+      </div>
+
+      <!-- Botón principal -->
+      <div class="spin-action-row">
+        <button class="btn btn-primary btn-spin" id="btnStartDraw" type="button">Girar Urna y Elegir Ganador</button>
+        <button class="btn btn-secondary btn-sm" id="btnFinishRaffleEarly" type="button" style="display:none;">✓ Marcar Rifa como Finalizada</button>
+      </div>
+    </section>
+
+    <!-- Tira compacta de ganadores de esta rifa (solo visible cuando ya hay ganadores) -->
+    <section class="stage-winners-strip" id="stageWinnersStrip" style="display:none;">
+      <div class="stage-winners-head">
+        <strong>Ganadores Oficiales de esta Rifa</strong>
+        <button class="btn btn-secondary btn-sm" id="btnQuickCert" type="button">Acta PDF</button>
+      </div>
+      <div class="drawn-strip-grid" id="stageDrawnStrip"></div>
+    </section>
+  </main>
+
+  <!-- Cajón Deslizable "Controles del Director" (oculta configuración técnica fuera de cámara) -->
+  <div class="drawer-overlay" id="directorOverlay"></div>
+  <aside class="director-drawer" id="directorDrawer" aria-label="Controles del Director">
+    <div class="drawer-head">
+      <div>
+        <strong>Controles del Director</strong>
+        <div style="font-size:0.76rem;color:var(--text-muted);">Configuración, auditoría SHA-256 y boletos</div>
+      </div>
+      <button class="icon-close" id="btnCloseDirector" type="button" aria-label="Cerrar">✕</button>
+    </div>
+
+    <div class="drawer-tabs" id="directorTabs">
+      <button class="drawer-tab active" data-dtab="setup" type="button">Sorteo</button>
+      <button class="drawer-tab" data-dtab="audit" type="button">Sello y Acta</button>
+      <button class="drawer-tab" data-dtab="pool" type="button">Boletos (<span id="poolCountSide">0</span>)</button>
+    </div>
+
+    <div class="drawer-body">
+      <!-- Sub-panel 1: Configuración del Sorteo y OBS -->
+      <div class="drawer-pane active" data-dpane="setup">
+        <div class="form-grid" style="margin-bottom:14px;">
+          <div class="field">
+            <label for="selectRaffle">Rifa a sortear</label>
+            <select class="input-control" id="selectRaffle"></select>
+          </div>
+          <div class="field">
+            <label for="inputPrizeLabel">Lugar / premio en turno (automático)</label>
+            <input class="input-control" id="inputPrizeLabel" value="1er Lugar" readonly>
+          </div>
+        </div>
+
+        <label class="urna-switch-row">
+          <div>
+            <strong>No repetir ganador</strong>
+            <div class="switch-sub">Excluye a quien ya ganó en esta rifa</div>
+          </div>
+          <input type="checkbox" id="chkNoRepeat" checked>
+        </label>
+
+        <label class="urna-switch-row">
+          <div>
+            <strong>Publicar en galería pública</strong>
+            <div class="switch-sub">Muestra el ganador automáticamente en la web</div>
+          </div>
+          <input type="checkbox" id="chkAutoPublish" checked>
+        </label>
+
+        <div class="drawer-divider">Regla del 100% y Cuenta Regresiva</div>
+        <button class="btn btn-secondary btn-block" id="btnDirectorEarlyDraw" type="button">⏳ Sorteo Anticipado / Cuenta Regresiva</button>
+        <p style="font-size:0.76rem;color:var(--text-muted);margin:8px 0 0;">Si la rifa aún no alcanza el 100%, configura aquí una cuenta regresiva para habilitar la urna en vivo.</p>
+
+        <div class="drawer-divider">Transmisión en Vivo (OBS / TikTok Live)</div>
+        <button class="btn btn-secondary btn-block" id="btnChromaToggle" type="button">Activar Modo Chroma Verde (OBS)</button>
+        <p style="font-size:0.76rem;color:var(--text-muted);margin:8px 0 0;">Oculta los menús y cambia el fondo a verde puro (#00FF00) para superponer la urna sobre tu cámara en vivo.</p>
+      </div>
+
+      <!-- Sub-panel 2: Sello SHA-256, Acta PDF y Ganadores -->
+      <div class="drawer-pane" data-dpane="audit">
+        <div style="margin-bottom:14px;">
+          <strong style="font-size:0.9rem;display:block;margin-bottom:4px;">Sello Pre-Sorteo (SHA-256)</strong>
+          <p style="font-size:0.78rem;color:var(--text-muted);margin:0 0 10px;">Congela el listado de boletos antes de girar para demostrar 100% transparencia ante notario o seguidores.</p>
+          <div class="seal-box" id="sealStatusBox">Aún sin sellar esta rifa.</div>
+          <div style="display:grid;gap:8px;margin-top:10px;">
+            <button class="btn btn-secondary btn-sm btn-block" id="btnSealRaffle" type="button">Sellar Lista Oficial (SHA-256)</button>
+            <button class="btn btn-primary btn-sm btn-block" id="btnPrintCertificate" type="button">Acta Oficial PDF / Imprimir</button>
+          </div>
+        </div>
+
+        <div class="drawer-divider">Ganadores Registrados</div>
+        <div class="drawn-list" id="drawnList"></div>
+        <button class="btn btn-ghost btn-sm btn-block" id="btnResetDraws" type="button" style="color:var(--danger);margin-top:12px;">Reiniciar historial de pruebas</button>
+      </div>
+
+      <!-- Sub-panel 3: Pool de Boletos Aprobados -->
+      <div class="drawer-pane" data-dpane="pool">
+        <p style="font-size:0.78rem;color:var(--text-muted);margin:0 0 10px;">Todos estos números están cargados dentro de la urna con igual probabilidad criptográfica.</p>
+        <div class="pool-preview" id="poolPreview"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Modal Sorteo Anticipado y Cuenta Regresiva dentro de Urna -->
+  <div class="modal-backdrop" id="urnEarlyModal" role="dialog" aria-modal="true" style="z-index:190;">
+    <div class="modal-sheet" style="max-width:500px;">
+      <div class="modal-head">
+        <div>
+          <h3 style="margin:0;">Activar Sorteo Anticipado</h3>
+          <div id="uedRaffleSub" style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;"></div>
+        </div>
+        <button class="icon-close" type="button" id="btnCloseUed">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="uedProgressInfo" style="padding:11px 13px;border-radius:12px;background:var(--bg);border:1px solid var(--border);font-size:0.82rem;color:var(--text-muted);margin-bottom:14px;"></div>
+
+        <div class="field" style="margin-bottom:14px;">
+          <label>Cuenta regresiva rápida</label>
+          <div class="quick-chips-row" id="uedQuickChips">
+            <button type="button" class="quick-chip" data-ued-mins="0">⚡ Ahora mismo</button>
+            <button type="button" class="quick-chip" data-ued-mins="1">1 min</button>
+            <button type="button" class="quick-chip" data-ued-mins="5">5 min</button>
+            <button type="button" class="quick-chip" data-ued-mins="15">15 min</button>
+            <button type="button" class="quick-chip" data-ued-mins="30">30 min</button>
+            <button type="button" class="quick-chip" data-ued-mins="60">1 hora</button>
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:14px;">
+          <label for="uedDatePicker">O programa la fecha y hora exacta</label>
+          <input class="input-control" type="datetime-local" id="uedDatePicker">
+          <div style="font-size:0.74rem;color:var(--text-muted);margin-top:5px;">El reloj correrá en vivo sobre el escenario y habilitará el botón de girar automáticamente al llegar a 00:00:00.</div>
+        </div>
+
+        <label class="urna-switch-row" style="margin:0;">
+          <div>
+            <strong>Mostrar reloj en la tienda pública</strong>
+            <div class="switch-sub">Sincroniza la cuenta regresiva en la portada</div>
+          </div>
+          <input type="checkbox" id="uedSyncPublic" checked>
+        </label>
+      </div>
+      <div class="modal-foot" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-ghost btn-sm" type="button" id="btnUedDisable" style="display:none;color:var(--danger);">Bloquear de nuevo</button>
+        <button class="btn btn-primary btn-sm" type="button" id="btnUedSave" style="margin-left:auto;">Activar Cuenta Regresiva</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barra flotante discreta en Modo Chroma OBS -->
+  <div class="chroma-bar" id="chromaBar">
+    <button class="btn btn-primary btn-sm" id="btnChromaSpin" type="button">Girar Urna</button>
+    <button class="btn btn-secondary btn-sm" id="btnChromaExit" type="button">Salir de Chroma</button>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/js/theme-engine.js?v=20261229-vp29"></script>
+  <script src="assets/js/demo-backend.js?v=20261229-vp29"></script>
+  <script src="assets/js/api.js?v=20261229-vp29"></script>
+  <script src="assets/js/urna.js?v=20261229-vp29"></script>
+</body>
+</html>

@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="clean-light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>VP Te Premia — Víctor Peña Solutions — Rifas Transparentes y Urna Digital</title>
+  <meta name="description" content="Participa en rifas y sorteos verificados con asignación aleatoria de boletos y transmisión en vivo con urna digital auditable.">
+  <link rel="icon" href="assets/images/vp-favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Orbitron:wght@600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/themes.css?v=20261229-vp35">
+  <link rel="stylesheet" href="assets/css/base.css?v=20261229-vp35">
+</head>
+<body>
+  <!-- Barra superior de urgencia / Próximo sorteo -->
+  <div class="live-countdown-bar" id="topCountdownBar">
+    <div class="live-countdown-inner">
+      <span class="live-cd-label" id="topCountdownLabel">Próximo Sorteo en Vivo:</span>
+      <div class="live-cd-pills" id="topCountdownPills">
+        <span class="live-cd-unit"><span data-top-cd="d">--</span>d</span>
+        <span>:</span>
+        <span class="live-cd-unit"><span data-top-cd="h">--</span>h</span>
+        <span>:</span>
+        <span class="live-cd-unit"><span data-top-cd="m">--</span>m</span>
+        <span>:</span>
+        <span class="live-cd-unit"><span data-top-cd="s">--</span>s</span>
+      </div>
+      <span class="live-cd-status" id="topCountdownStatus" style="display:none;">🎯 Al completarse el 100% vendido</span>
+    </div>
+  </div>
+
+  <!-- Aviso automático EN VIVO cuando la urna está sorteando en este momento -->
+  <div class="live-draw-banner" id="liveDrawBanner" style="display:none;" role="status" aria-live="polite">
+    <div class="live-draw-inner">
+      <span class="live-pulse-dot" aria-hidden="true"></span>
+      <span class="live-draw-pill">SORTEANDO EN VIVO</span>
+      <span class="live-draw-text" id="liveDrawBannerText">Estamos sorteando en vivo en este momento</span>
+    </div>
+  </div>
+
+  <!-- Cabecera fija -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#inicio" class="brand-link" data-brand-slot aria-label="Inicio">
+        <img src="assets/images/vp-logo-clean.png" alt="VP Te Premia" class="brand-logo-img">
+      </a>
+
+      <nav class="desktop-nav" aria-label="Navegación principal">
+        <a href="#inicio" id="navRifasLink">Sorteo</a>
+        <a href="#como-funciona">Cómo Jugar</a>
+        <a href="#verificar">Mis Boletos</a>
+        <a href="#ganadores">Entregas</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="admin.html" class="btn btn-ghost btn-sm" id="headerAdminLink" title="Panel de Administración">Admin</a>
+      </div>
+    </div>
+    <div class="vp-scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+  </header>
+
+  <!-- Pantalla de mantenimiento (activable desde el Panel de Control) -->
+  <section id="maintenanceBanner" style="display:none;min-height:68vh;place-items:center;padding:40px 20px;text-align:center;">
+    <div style="max-width:520px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius-lg);padding:36px 26px;box-shadow:var(--specular),var(--shadow-lg);">
+      <div style="font-family:var(--font-mono);color:var(--primary);font-size:0.8rem;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:10px;">MODO PAUSA ACTIVO</div>
+      <h1 style="font-family:var(--font-display);font-size:clamp(1.5rem,5vw,2.1rem);margin:0 0 12px;">PRÓXIMO SORTEO EN PREPARACIÓN</h1>
+      <p id="maintenanceMsg" style="color:var(--text-muted);margin:0 0 22px;font-size:0.96rem;"></p>
+      <a href="admin.html" class="btn btn-secondary btn-sm">Acceso Administrador</a>
+    </div>
+  </section>
+
+  <main id="inicio">
+    <!-- Hero Limpio, Moderno y Dinámico -->
+    <section class="hero hero-clean">
+      <div class="vp-hero-particles" aria-hidden="true">
+        <span class="vp-particle p1">★</span>
+        <span class="vp-particle p2">🎟️</span>
+        <span class="vp-particle p3">✦</span>
+        <span class="vp-particle p4">★</span>
+        <span class="vp-particle p5">🏆</span>
+        <span class="vp-particle p6">✦</span>
+        <span class="vp-particle p7">🎟️</span>
+        <span class="vp-particle p8">★</span>
+      </div>
+      <div class="container hero-grid">
+        <div class="hero-copy-col">
+          <p class="hero-eyebrow" id="heroCountry">🇩🇴 República Dominicana · 🇺🇸 EE. UU.</p>
+          <h1 class="hero-title" id="heroTagline">Gana Premios Reales con VP Te Premia</h1>
+
+          <!-- Respaldo Oficial — Víctor Peña Solutions -->
+          <div class="vp-host-card" aria-label="Respaldo oficial Víctor Peña Solutions">
+            <div class="vp-host-photo-wrap">
+              <img src="assets/images/victor-pena.png" alt="Víctor Peña — Víctor Peña Solutions" class="vp-host-photo" decoding="async">
+            </div>
+            <div class="vp-host-info">
+              <span class="vp-host-badge">✓ RESPALDO OFICIAL</span>
+              <strong class="vp-host-name">Víctor Peña <span>· Solutions</span></strong>
+              <p class="vp-host-quote">Entregas reales en vivo · Pagos por transferencia bancaria RD y EE. UU.</p>
+            </div>
+          </div>
+
+          <div class="hero-trust-pills" aria-label="Garantías de participación">
+            <span class="trust-pill">⚡ Boletos al azar</span>
+            <span class="trust-pill">🎥 Urna en vivo</span>
+            <span class="trust-pill">✓ Validación <strong id="metricValidation">24h</strong></span>
+          </div>
+        </div>
+
+        <article class="featured-card featured-card-v2" id="featuredCard">
+          <div class="featured-media">
+            <img id="featImg" src="assets/images/prize-crv-2024.jpg" alt="Honda CR-V 2024 Blanca">
+            <span class="media-tag" id="featStatusTag">Rifa Activa</span>
+            <div class="feat-media-overlay">
+              <div class="feat-media-title-col">
+                <span class="feat-media-badge" id="featPrizesBadge">3 Lugares Premiados</span>
+                <h2 id="featTitle">Honda CR-V 2024 Blanca</h2>
+              </div>
+              <div class="feat-price-pill" id="featPrice">
+                <strong>RD$100</strong>
+                <span>/ boleto</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="featured-body">
+            <p id="featDesc" style="display:none;"></p>
+            <div class="live-status-strip" id="featLiveNotice" style="display:none;"></div>
+
+            <div class="countdown-strip" id="featCountdown" aria-label="Tiempo restante para el sorteo">
+              <div class="cd-box"><div class="cd-num" data-cd="d">--</div><div class="cd-lbl">Días</div></div>
+              <div class="cd-box"><div class="cd-num" data-cd="h">--</div><div class="cd-lbl">Hrs</div></div>
+              <div class="cd-box"><div class="cd-num" data-cd="m">--</div><div class="cd-lbl">Min</div></div>
+              <div class="cd-box"><div class="cd-num" data-cd="s">--</div><div class="cd-lbl">Seg</div></div>
+            </div>
+
+            <div class="progress-block feat-progress-clean">
+              <div class="progress-head">
+                <span class="progress-status" id="featAvail">Disponible ahora</span>
+                <span class="feat-pct-badge" id="featPct">0% vendido</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="featBar" style="width: 0%"></div>
+              </div>
+              <div class="countdown-milestone-inline" id="featMilestoneStrip" style="display:none;"></div>
+            </div>
+
+            <button class="btn btn-primary btn-block feat-cta-btn" type="button" id="featBuyBtn">Comprar Boletos Ahora</button>
+
+            <div id="featPlacesBox" style="display:none;"></div>
+            <div id="featGoldenBox" style="display:none;"></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Cinta Dinámica de Bancos y Confianza (sin repetir premios) -->
+    <div class="ticker-wrap" aria-label="Métodos de pago y garantías">
+      <div class="ticker-track" id="tickerTrack"></div>
+    </div>
+
+    <!-- Otros Sorteos Activos (se oculta automáticamente si solo hay 1 rifa activa) -->
+    <section class="section" id="rifas" style="display:none;">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Más oportunidades</p>
+            <h2 class="section-title">Otros Sorteos Activos</h2>
+          </div>
+          <div class="filter-row" id="categoryFilters" role="tablist" aria-label="Filtrar rifas por categoría">
+            <button class="filter-btn active" data-cat="all" type="button">Todos</button>
+            <button class="filter-btn" data-cat="autos" type="button">Autos</button>
+            <button class="filter-btn" data-cat="motos" type="button">Motos</button>
+            <button class="filter-btn" data-cat="efectivo" type="button">Efectivo</button>
+            <button class="filter-btn" data-cat="tech" type="button">Tecnología</button>
+          </div>
+        </div>
+
+        <div class="raffles-grid" id="rafflesGrid"></div>
+      </div>
+    </section>
+
+    <!-- Cómo Participar (Compacto y Visual) -->
+    <section class="section section-compact" id="como-funciona">
+      <div class="container">
+        <div class="section-head section-head-center">
+          <div>
+            <p class="section-kicker">Rápido y transparente</p>
+            <h2 class="section-title">Cómo Participar</h2>
+          </div>
+        </div>
+
+        <div class="steps-grid steps-clean">
+          <div class="step-card">
+            <div class="step-icon" aria-hidden="true">🎟️</div>
+            <div class="step-num">Paso 1</div>
+            <h3>Elige tus boletos</h3>
+            <p>Escoge la cantidad o combo con descuento.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-icon" aria-hidden="true">🏦</div>
+            <div class="step-num">Paso 2</div>
+            <h3>Transfiere y sube tu comprobante</h3>
+            <p>Copia la cuenta en RD o EE. UU. y sube tu captura.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-icon" aria-hidden="true">⚡</div>
+            <div class="step-num">Paso 3</div>
+            <h3>Recibe al azar</h3>
+            <p>Al validar, obtienes tus números únicos y pase digital.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-icon" aria-hidden="true">🏆</div>
+            <div class="step-num">Paso 4</div>
+            <h3>Gana en vivo</h3>
+            <p>Urna digital auditable al completarse el 100%.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hub Unificado: Verificador + Top Compradores lado a lado -->
+    <section class="section section-compact" id="comunidad">
+      <div class="container">
+        <div class="community-split is-single" id="communitySplit">
+          <div class="verifier-panel" id="verificar">
+            <p class="section-kicker">Consulta instantánea</p>
+            <h2 class="section-title">Verifica tus Boletos</h2>
+            <p class="panel-subtext">
+              Ingresa tu número de WhatsApp para ver el estado de tu pago y tus boletos asignados.
+            </p>
+
+            <form class="verifier-form" id="verifyForm">
+              <input class="input-control" id="verifyPhoneInput" type="tel" inputmode="tel" placeholder="Ej. 809-555-1101" required aria-label="Número de WhatsApp">
+              <button class="btn btn-primary" type="submit">Consultar</button>
+            </form>
+            <p id="verifySampleTip" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 8px; display:none;">
+              Prueba rápida: <button type="button" id="trySamplePhone" style="background:none;border:0;color:var(--primary);cursor:pointer;text-decoration:underline;padding:0;font-weight:700;">8095551101</button>
+            </p>
+
+            <div class="verify-results" id="verifyResults"></div>
+          </div>
+
+          <div class="leaderboard-panel" id="top-compradores" style="display:none;">
+            <div class="leaderboard-head">
+              <div>
+                <p class="section-kicker">Ranking en vivo</p>
+                <h2 class="section-title">Top Compradores</h2>
+                <p id="topBuyersNote" class="panel-subtext">El mayor comprador acumulado recibe un premio especial sorpresa.</p>
+              </div>
+              <select class="input-control" id="topBuyersRaffleSelect" style="max-width:220px;min-height:40px;" aria-label="Seleccionar rifa para ranking"></select>
+            </div>
+            <div class="leaderboard-list" id="topBuyersList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Galería de Premios Entregados -->
+    <section class="section section-compact" id="ganadores">
+      <div class="container">
+        <div class="section-head section-head-center">
+          <div>
+            <p class="section-kicker">Entregas verificadas</p>
+            <h2 class="section-title">Premios Entregados</h2>
+          </div>
+        </div>
+
+        <div class="winners-grid" id="winnersGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Pie de página limpio -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand-link" data-brand-slot style="margin-bottom: 10px;">
+            <img src="assets/images/vp-logo-clean.png" alt="VP Te Premia" class="brand-logo-img">
+          </div>
+          <p id="footerLocation" style="color: var(--text-muted); font-size: 0.88rem; margin: 0;">República Dominicana y Estados Unidos</p>
+        </div>
+
+        <div>
+          <h4 class="footer-title">Accesos</h4>
+          <div class="footer-links">
+            <a href="#inicio">Sorteo Activo</a>
+            <a href="#verificar">Verificar Boletos</a>
+            <a href="#ganadores">Premios Entregados</a>
+            <a href="admin.html">Panel Admin</a>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="footer-title">Contacto y Legal</h4>
+          <div class="footer-links">
+            <a href="#" id="openTermsBtn">Términos y Condiciones</a>
+            <a href="#" id="openPrivacyBtn">Política de Privacidad</a>
+            <span id="footerEmail">victorrd212019@gmail.com</span>
+            <span id="footerIg">@victorpenasolutions</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span id="footerCopy">© 2026 VP Te Premia — Víctor Peña Solutions.</span>
+        <span>Sorteos en vivo · Asignación aleatoria</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Botón flotante de WhatsApp -->
+  <a id="waFab" class="wa-fab" href="#" target="_blank" rel="noopener" aria-label="Contactar por WhatsApp">
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true">
+      <path d="M20.52 3.48A11.86 11.86 0 0 0 12.04 0C5.47 0 .12 5.35.12 11.92c0 2.1.55 4.15 1.6 5.96L0 24l6.3-1.65a11.88 11.88 0 0 0 5.74 1.46h.01c6.57 0 11.92-5.35 11.92-11.92 0-3.18-1.24-6.17-3.45-8.41ZM12.05 21.8h-.01a9.88 9.88 0 0 1-5.04-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.84 9.84 0 0 1-1.52-5.25c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.9 6.99c0 5.46-4.43 9.88-9.88 9.88Zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.14-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.08-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.06 2.88 1.21 3.08.15.2 2.09 3.19 5.06 4.47.71.3 1.26.49 1.69.62.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.35Z"/>
+    </svg>
+  </a>
+
+  <!-- Barra de navegación inferior móvil (estilo App) -->
+  <nav class="mobile-bottom-nav" aria-label="Navegación móvil">
+    <a href="#inicio" class="mobile-nav-item active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z"/></svg>
+      <span>Sorteo</span>
+    </a>
+    <a href="#como-funciona" class="mobile-nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+      <span>Cómo Jugar</span>
+    </a>
+    <a href="#verificar" class="mobile-nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <span>Verificar</span>
+    </a>
+    <a href="#ganadores" class="mobile-nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+      <span>Entregas</span>
+    </a>
+  </nav>
+
+  <!-- Modal / Sheet de Compra de Boletos por Transferencia -->
+  <div class="modal-backdrop" id="buyModal" role="dialog" aria-modal="true" aria-labelledby="buyModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div>
+          <h3 id="buyModalTitle">Comprar Boletos</h3>
+          <div id="buyRaffleSubtitle" style="font-size: 0.82rem; color: var(--text-muted);"></div>
+        </div>
+        <button class="icon-close" type="button" id="closeBuyModal" aria-label="Cerrar">✕</button>
+      </div>
+
+      <div class="modal-body" id="buyModalBody">
+        <form id="orderForm">
+          <!-- Campo trampa anti-bots (invisible para humanos) -->
+          <div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;" aria-hidden="true">
+            <label for="websiteHp">Website</label>
+            <input type="text" id="websiteHp" name="website_hp" tabindex="-1" autocomplete="off">
+          </div>
+          <div class="ref-banner" id="checkoutRefBanner"></div>
+          <div id="checkoutGoldenBanner" style="display:none;margin-bottom:12px;"></div>
+          <div class="section-divider-label">1. Elige tus boletos (asignación aleatoria)</div>
+          <div class="combos-grid" id="combosGrid"></div>
+
+          <div class="qty-stepper">
+            <div>
+              <div style="font-weight: 700; font-size: 0.92rem;">Cantidad personalizada</div>
+              <div style="font-size: 0.78rem; color: var(--text-muted);" id="qtyHint">Se asignarán números únicos al azar</div>
+            </div>
+            <div class="stepper-controls">
+              <button class="stepper-btn" type="button" id="qtyMinus">−</button>
+              <input class="stepper-input" type="number" id="qtyInput" name="quantity" value="5" min="1" max="100">
+              <button class="stepper-btn" type="button" id="qtyPlus">+</button>
+            </div>
+          </div>
+
+          <div class="section-divider-label">2. Tus datos de participante</div>
+          <div class="form-grid two">
+            <div class="field">
+              <label for="custName">Nombre completo *</label>
+              <input class="input-control" id="custName" name="customer_name" required placeholder="Ej. Juan Pérez">
+            </div>
+            <div class="field">
+              <label for="custPhone">WhatsApp *</label>
+              <input class="input-control" id="custPhone" name="customer_phone" type="tel" inputmode="tel" required placeholder="Ej. 809-555-0000">
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="custCity">Ciudad / Provincia</label>
+              <input class="input-control" id="custCity" name="customer_city" placeholder="Ej. Santo Domingo, Santiago...">
+            </div>
+          </div>
+
+          <div class="section-divider-label">3. Transfiere y sube tu comprobante</div>
+          <div class="bank-list" id="checkoutBankList"></div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label>Captura / foto del comprobante *</label>
+              <div class="checkout-dup-alert" id="checkoutDupAlert" style="display:none;" role="alert"></div>
+              <label class="upload-drop" for="receiptFile" id="uploadDropLabel">
+                <div style="font-weight: 700; margin-bottom: 4px;">Toca para subir foto o captura</div>
+                <div style="font-size: 0.78rem; color: var(--text-muted);">JPG, PNG o WebP desde tu galería o cámara</div>
+                <div class="upload-sec-note">🛡️ Verificación automática anti-comprobantes repetidos</div>
+                <input type="file" id="receiptFile" name="receipt" accept="image/*" style="display:none;">
+                <img id="receiptPreview" class="upload-preview" style="display:none;" alt="Vista previa comprobante">
+              </label>
+            </div>
+          </div>
+
+          <label class="terms-accept-box" for="acceptTermsChk">
+            <input type="checkbox" id="acceptTermsChk" name="accept_terms" required>
+            <span>
+              Declaro ser mayor de 18 años y acepto los
+              <button type="button" class="terms-inline-link" id="openCheckoutTermsBtn">Términos y Condiciones</button>
+              (ventas finales no reembolsables, asignación al azar y verificación antifraude).
+            </span>
+          </label>
+        </form>
+
+        <!-- Vista de Confirmación de Pedido -->
+        <div id="orderConfirmation" style="display:none; text-align: center; padding: 14px 4px;">
+          <div style="width:60px;height:60px;border-radius:50%;background:rgba(34,197,94,.16);color:#22c55e;display:grid;place-items:center;margin:0 auto 14px;font-size:1.8rem;font-weight:800;">✓</div>
+          <h3 style="margin:0 0 6px;font-family:var(--font-display);font-size:1.65rem;">¡Pedido Recibido!</h3>
+          <p style="color:var(--text-muted);margin:0 0 18px;font-size:0.92rem;">Tu comprobante está en revisión. Al aprobarse se generarán automáticamente tus boletos al azar.</p>
+
+          <div style="background:var(--surface-subtle);border:1px solid var(--border);border-radius:var(--radius-md);padding:16px;text-align:left;margin-bottom:18px;font-size:0.9rem;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span>Código de pedido:</span><strong id="confCode" style="font-family:var(--font-mono);color:var(--primary);"></strong></div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span>Rifa:</span><strong id="confRaffle"></strong></div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span>Boletos reservados:</span><strong id="confQty"></strong></div>
+            <div style="display:flex;justify-content:space-between;"><span>Total transferido:</span><strong id="confTotal"></strong></div>
+          </div>
+
+          <a id="confWaLink" href="#" target="_blank" rel="noopener" class="btn btn-primary btn-block" style="margin-bottom:10px;">Notificar por WhatsApp</a>
+          <button type="button" class="btn btn-secondary btn-block" id="confGoVerify">Consultar en el Verificador</button>
+        </div>
+      </div>
+
+      <div class="modal-foot" id="buyModalFoot">
+        <div class="summary-bar">
+          <div>
+            <div style="font-size: 0.78rem; color: var(--text-muted);" id="summaryDesc">5 boletos al azar</div>
+            <div style="font-size: 0.78rem; color: var(--accent); font-weight: 700;" id="summaryDiscount"></div>
+          </div>
+          <div class="summary-total" id="summaryTotal">RD$500</div>
+        </div>
+        <button class="btn btn-primary btn-block" type="button" id="submitOrderBtn">Confirmar Transferencia</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Legal -->
+  <div class="modal-backdrop" id="legalModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="legalTitle">Términos y Condiciones</h3>
+        <button class="icon-close" type="button" id="closeLegalModal" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="legalContent" style="white-space: pre-line; color: var(--text); font-size: 0.9rem; line-height: 1.62;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Visor interactivo de fotos de premios entregados -->
+  <div class="modal-backdrop photo-lightbox" id="photoLightbox" role="dialog" aria-modal="true" aria-label="Foto del premio entregado">
+    <div class="lightbox-card">
+      <button class="icon-close lightbox-close" type="button" id="closeLightboxBtn" aria-label="Cerrar foto">✕</button>
+      <img id="lightboxImg" src="" alt="Premio entregado">
+      <div class="lightbox-caption">
+        <strong id="lightboxTitle"></strong>
+        <span id="lightboxSub"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/js/theme-engine.js?v=20261229-vp35"></script>
+  <script src="assets/js/demo-backend.js?v=20261229-vp35"></script>
+  <script src="assets/js/api.js?v=20261229-vp35"></script>
+  <script src="assets/js/ticket-pass.js?v=20261229-vp35"></script>
+  <script src="assets/js/storefront.js?v=20261229-vp35"></script>
+</body>
+</html>

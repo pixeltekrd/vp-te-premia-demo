@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="clean-light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Portal de Promotores — VP Te Premia</title>
+  <link rel="icon" href="assets/images/vp-favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Orbitron:wght@600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/themes.css?v=20261229-vp29">
+  <link rel="stylesheet" href="assets/css/base.css?v=20261229-vp29">
+  <link rel="stylesheet" href="assets/css/promoter.css?v=20261229-vp29">
+</head>
+<body class="prom-body">
+  <header class="prom-topbar">
+    <div class="prom-topbar-inner">
+      <div class="prom-brand-wrap">
+        <a href="index.html" class="brand-link" data-brand-slot>
+          <img src="assets/images/vp-logo-clean.png" alt="VP Te Premia" class="brand-logo-img">
+        </a>
+        <span class="prom-portal-badge">PORTAL PROMOTOR</span>
+      </div>
+      <div class="prom-topbar-actions">
+        <a href="index.html" class="btn btn-ghost btn-sm">Ver Tienda</a>
+        <button type="button" class="btn btn-secondary btn-sm" id="promLogoutBtn" style="display:none;">Salir</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="prom-main">
+    <!-- Pantalla de acceso con Código + PIN -->
+    <section id="promLoginScreen" class="prom-login-wrap">
+      <div class="prom-login-card">
+        <div class="prom-login-icon" aria-hidden="true">🤝</div>
+        <h1 class="prom-login-title">Acceso de Promotores</h1>
+        <p class="prom-login-sub">Ingresa con tu código y PIN personal para ver tus ventas, comisiones acumuladas y tu Tarjeta QR oficial.</p>
+
+        <form id="promLoginForm" class="prom-login-form" novalidate>
+          <div class="field">
+            <label for="plCode">Código de Promotor</label>
+            <input type="text" id="plCode" class="input-control" placeholder="Ej. carlos" autocomplete="username" autocapitalize="none" required>
+          </div>
+          <div class="field">
+            <label for="plPin">PIN de Acceso</label>
+            <input type="password" id="plPin" class="input-control" placeholder="••••" inputmode="numeric" autocomplete="current-password" maxlength="12" required>
+          </div>
+          <div id="plError" class="prom-inline-error" style="display:none;" role="alert"></div>
+          <button type="submit" class="btn btn-primary btn-block" id="plSubmitBtn">Entrar a Mi Panel</button>
+        </form>
+
+        <div id="plDemoHint" class="prom-demo-hint" style="display:none;">
+          <div class="prom-demo-hint-text">
+            <strong>Modo Demo:</strong> prueba con <code>carlos</code> / PIN <code>1234</code> o <code>maria</code> / PIN <code>5678</code>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="plDemoAutofill">Autocompletar Demo</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dashboard privado del promotor -->
+    <section id="promDashboard" class="prom-dashboard" style="display:none;">
+      <div class="prom-hero-bar">
+        <div>
+          <div class="prom-greeting-badges">
+            <span class="prom-code-pill" id="promCodeBadge">@carlos</span>
+            <span class="prom-rate-pill" id="promRateBadge">10% por venta</span>
+          </div>
+          <h1 class="prom-greeting-title" id="promGreetingTitle">Hola, Promotor</h1>
+          <p class="prom-greeting-sub">Resumen en tiempo real de tus referidos y comisiones.</p>
+        </div>
+        <div class="prom-hero-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="promRefreshBtn">↻ Actualizar</button>
+        </div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="prom-kpi-grid">
+        <article class="prom-kpi-card is-earned">
+          <span class="prom-kpi-label">Comisión Ganada</span>
+          <strong class="prom-kpi-val" id="kpiCommEarned">RD$0.00</strong>
+          <span class="prom-kpi-meta" id="kpiApprovedMeta">0 pedidos aprobados</span>
+        </article>
+        <article class="prom-kpi-card is-pending">
+          <span class="prom-kpi-label">Comisión Pendiente</span>
+          <strong class="prom-kpi-val" id="kpiCommPending">RD$0.00</strong>
+          <span class="prom-kpi-meta" id="kpiPendingMeta">0 pedidos por validar</span>
+        </article>
+        <article class="prom-kpi-card">
+          <span class="prom-kpi-label">Boletos Vendidos</span>
+          <strong class="prom-kpi-val" id="kpiTicketsSold">0</strong>
+          <span class="prom-kpi-meta" id="kpiTicketsMeta">Aprobados con tu enlace</span>
+        </article>
+        <article class="prom-kpi-card">
+          <span class="prom-kpi-label">Ventas Generadas</span>
+          <strong class="prom-kpi-val" id="kpiSalesTotal">RD$0.00</strong>
+          <span class="prom-kpi-meta">Volumen total confirmado</span>
+        </article>
+      </div>
+
+      <!-- Enlace y Tarjeta QR -->
+      <section class="prom-panel prom-share-panel">
+        <div class="prom-share-left">
+          <div class="prom-section-head">
+            <h2>Tu Enlace y Tarjeta QR de Referido</h2>
+            <p>Comparte tu enlace directo o tu tarjeta con código QR en redes sociales y WhatsApp. Toda compra aprobada que llegue desde aquí se acredita a tu cuenta.</p>
+          </div>
+          <div class="prom-link-box">
+            <input type="text" id="promRefUrlInput" class="input-control prom-link-input" readonly aria-label="Enlace de referido">
+            <button type="button" class="btn btn-primary btn-sm" id="btnCopyRefLink">Copiar Enlace</button>
+          </div>
+          <div class="prom-share-actions">
+            <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" id="btnShareWa">Compartir por WhatsApp</a>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnDownloadQrCard">⬇ Descargar Tarjeta QR (PNG)</button>
+          </div>
+        </div>
+        <div class="prom-share-right">
+          <div class="prom-qr-frame">
+            <canvas id="promQrPreview" width="180" height="180" aria-label="Código QR de tu enlace de referido"></canvas>
+            <span class="prom-qr-caption" id="promQrCaption">ESCANEA Y PARTICIPA</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Desglose por Rifa + Rifas Activas -->
+      <div class="prom-two-col">
+        <section class="prom-panel">
+          <div class="prom-section-head">
+            <h2>Rendimiento por Rifa</h2>
+            <p>Comisiones confirmadas desglosadas por cada sorteo.</p>
+          </div>
+          <div id="promByRaffleList" class="prom-stack-list"></div>
+        </section>
+
+        <section class="prom-panel">
+          <div class="prom-section-head">
+            <h2>Rifas Activas para Promocionar</h2>
+            <p>Copia un enlace rápido o compártelo directo a tus clientes.</p>
+          </div>
+          <div id="promActiveRafflesList" class="prom-stack-list"></div>
+        </section>
+      </div>
+
+      <!-- Historial de Compras Referidas -->
+      <section class="prom-panel">
+        <div class="prom-section-head prom-section-head-row">
+          <div>
+            <h2>Compras Referidas Recientes</h2>
+            <p>Los datos personales de los compradores aparecen protegidos por privacidad.</p>
+          </div>
+          <span class="prom-count-pill" id="promOrdersCountPill">0 registros</span>
+        </div>
+        <div id="promOrdersList" class="prom-orders-list"></div>
+      </section>
+    </section>
+  </main>
+
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <script src="assets/js/theme-engine.js?v=20261229-vp29"></script>
+  <script src="assets/js/demo-backend.js?v=20261229-vp29"></script>
+  <script src="assets/js/api.js?v=20261229-vp29"></script>
+  <script src="assets/js/ticket-pass.js?v=20261229-vp29"></script>
+  <script src="assets/js/promoter.js?v=20261229-vp29"></script>
+</body>
+</html>

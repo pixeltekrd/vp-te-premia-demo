@@ -1,0 +1,162 @@
+/* ============================================================================
+   Sorteos Pro — 5 Estilos Visuales FUTURISTAS (Marca Blanca)
+   Estética Cyber-Luxury / HUD Aeroespacial / Telemetría de Sorteos en Vivo.
+   Tipografía geométrica futurista (Orbitron + Space Grotesk + JetBrains Mono),
+   superficies de cristal esmerilado y ángulos biselados de precisión.
+   ============================================================================ */
+
+:root {
+  --font-display: 'Orbitron', 'Space Grotesk', system-ui, sans-serif;
+  --font-sans: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  --bg: #06080d;
+  --surface: rgba(14, 19, 30, 0.84);
+  --surface-solid: #0e131e;
+  --surface-elevated: rgba(22, 30, 46, 0.92);
+  --surface-subtle: rgba(255, 255, 255, 0.04);
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(245, 184, 46, 0.32);
+  --specular: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+
+  --primary: #f5b82e;
+  --primary-contrast: #06080d;
+  --secondary: #152033;
+  --accent: #00e5a0;
+  --danger: #ff3b5c;
+  --warning: #f59e0b;
+
+  --hero-glow:
+    radial-gradient(680px 380px at 82% 8%, rgba(245, 184, 46, 0.16), transparent 70%),
+    radial-gradient(520px 320px at 14% 18%, rgba(56, 189, 248, 0.1), transparent 72%);
+  --shadow-sm: 0 8px 24px rgba(0, 0, 0, 0.36);
+  --shadow-md: 0 18px 44px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 30px 72px rgba(0, 0, 0, 0.64);
+
+  --header-bg: rgba(6, 8, 13, 0.84);
+  --heading-transform: uppercase;
+  --heading-tracking: 0.03em;
+  --btn-clip: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}
+
+/* 1. OBSIDIANA SOLAR — Titanio Oscuro, Oro Líquido & Telemetría Cian */
+[data-theme="luxury-dark"] {
+  --bg: #06080d;
+  --surface: rgba(14, 19, 30, 0.84);
+  --surface-solid: #0e131e;
+  --surface-elevated: rgba(22, 30, 46, 0.92);
+  --surface-subtle: rgba(255, 255, 255, 0.045);
+  --text: #f8fafc;
+  --text-muted: #94a3b8;
+  --border: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(245, 184, 46, 0.34);
+
+  --primary: #f5b82e;
+  --primary-contrast: #06080d;
+  --secondary: #152033;
+  --accent: #00e5a0;
+  --hero-glow:
+    radial-gradient(680px 380px at 82% 8%, rgba(245, 184, 46, 0.16), transparent 70%),
+    radial-gradient(520px 320px at 14% 18%, rgba(56, 189, 248, 0.1), transparent 72%);
+  --header-bg: rgba(6, 8, 13, 0.84);
+}
+
+/* 2. CIBER ESMERALDA — Consola Cuántica Verde Láser & Ámbar */
+[data-theme="raffle-energy"] {
+  --bg: #030b0d;
+  --surface: rgba(9, 24, 29, 0.86);
+  --surface-solid: #09181d;
+  --surface-elevated: rgba(14, 36, 43, 0.94);
+  --surface-subtle: rgba(0, 229, 160, 0.05);
+  --text: #ecfeff;
+  --text-muted: #86aeb8;
+  --border: rgba(0, 229, 160, 0.14);
+  --border-strong: rgba(0, 229, 160, 0.36);
+
+  --primary: #00e5a0;
+  --primary-contrast: #031511;
+  --secondary: #0f2930;
+  --accent: #fbbf24;
+  --hero-glow:
+    radial-gradient(680px 380px at 80% 8%, rgba(0, 229, 160, 0.18), transparent 70%),
+    radial-gradient(500px 300px at 12% 20%, rgba(251, 191, 36, 0.09), transparent 72%);
+  --header-bg: rgba(3, 11, 13, 0.86);
+}
+
+/* 3. BLANCO AEROESPACIAL — Laboratorio 2030, Cristal Perlado & Azul Orbital */
+[data-theme="clean-light"] {
+  --bg: #edf2f7;
+  --surface: rgba(255, 255, 255, 0.88);
+  --surface-solid: #ffffff;
+  --surface-elevated: #ffffff;
+  --surface-subtle: #e2eaf3;
+  --text: #0b1324;
+  --text-muted: #475569;
+  --border: rgba(11, 19, 36, 0.1);
+  --border-strong: rgba(2, 132, 199, 0.34);
+  --specular: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+  --primary: #0284c7;
+  --primary-contrast: #ffffff;
+  --secondary: #dbe7f3;
+  --accent: #059669;
+  --hero-glow:
+    radial-gradient(700px 400px at 80% 6%, rgba(2, 132, 199, 0.14), transparent 70%),
+    radial-gradient(500px 300px at 15% 18%, rgba(16, 185, 129, 0.09), transparent 72%);
+
+  --shadow-sm: 0 6px 20px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 16px 36px rgba(15, 23, 42, 0.1);
+  --shadow-lg: 0 26px 56px rgba(15, 23, 42, 0.14);
+  --header-bg: rgba(237, 242, 247, 0.88);
+}
+
+/* 4. APEX TURBORACING — Fibra de Carbono, Rojo Hiperauto & Telemetría */
+[data-theme="editorial-bold"] {
+  --bg: #08090c;
+  --surface: rgba(18, 21, 28, 0.88);
+  --surface-solid: #12151c;
+  --surface-elevated: rgba(27, 32, 43, 0.94);
+  --surface-subtle: rgba(255, 46, 76, 0.05);
+  --text: #f8fafc;
+  --text-muted: #98a2b3;
+  --border: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 46, 76, 0.38);
+
+  --primary: #ff2e4c;
+  --primary-contrast: #ffffff;
+  --secondary: #202532;
+  --accent: #f59e0b;
+  --hero-glow:
+    radial-gradient(680px 380px at 80% 8%, rgba(255, 46, 76, 0.18), transparent 70%),
+    radial-gradient(480px 280px at 14% 20%, rgba(245, 158, 11, 0.1), transparent 72%);
+  --header-bg: rgba(8, 9, 12, 0.88);
+}
+
+/* 5. HORIZONTE CROMO — Zafiro Espacial, Cian Eléctrico & Cobre Digital */
+[data-theme="warm-classic"] {
+  --bg: #06101f;
+  --surface: rgba(12, 27, 49, 0.86);
+  --surface-solid: #0c1b31;
+  --surface-elevated: rgba(18, 39, 70, 0.92);
+  --surface-subtle: rgba(6, 182, 212, 0.06);
+  --text: #f0f9ff;
+  --text-muted: #93b4d0;
+  --border: rgba(56, 189, 248, 0.15);
+  --border-strong: rgba(6, 182, 212, 0.38);
+
+  --primary: #06b6d4;
+  --primary-contrast: #04131c;
+  --secondary: #122947;
+  --accent: #fb923c;
+  --hero-glow:
+    radial-gradient(680px 380px at 82% 8%, rgba(6, 182, 212, 0.18), transparent 70%),
+    radial-gradient(500px 300px at 14% 20%, rgba(251, 146, 60, 0.11), transparent 72%);
+  --header-bg: rgba(6, 16, 31, 0.86);
+}
